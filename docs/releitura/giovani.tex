@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+% Figuras geradas por src/figuras_releitura.py
+\graphicspath{{../../results/figuras/}}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{Releitura das seções 2.3, 2.4 e 2.5}
+\author{Giovani}
+\date{24/11/2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{2.3 A métrica de distância}
+
+\subsection*{O que a seção diz}
+
+Cada empresa vira um vetor de números, formado pelos seus índices financeiros. Para saber o quão parecidas são
+duas empresas, os autores calculam a \textbf{distância euclidiana padronizada} entre esses vetores. Fazendo isso
+para todos os pares, obtêm uma matriz $D = (D_{ij})$ de dimensão $n \times n$, com $n = 4.514$ e cerca de 10
+milhões de pares.
+Distância pequena significa balanços parecidos.
+
+\subsection*{Por que padronizar}
+
+Tomamos três empresas e apenas duas variáveis. Os desvios-padrão vêm da Tabela~1 do artigo: liquidez (ratio004)
+tem $\sigma = 1{,}20$ e faturamento (turnover) tem $\sigma = 7.581$.
+
+\begin{center}
+\begin{tabular}{lcc}
+  \toprule
+  Empresa & Liquidez & Faturamento \\
+  \midrule
+  A & 1,0 & 3.000 \\
+  B & 2,0 & 3.100 \\
+  C & 1,1 & 6.000 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Sem padronizar:} $D_{AB} \approx 100$ e $D_{AC} \approx 3.000$. O faturamento domina tudo, e a diferença
+de liquidez entre A e B, que é o dobro, é ignorada.
+
+\textbf{Padronizando}, ou seja, dividindo cada diferença pelo desvio-padrão da variável:
+\begin{align*}
+  D_{AB} &= \sqrt{\left(\tfrac{1{,}0}{1{,}20}\right)^2 + \left(\tfrac{100}{7.581}\right)^2}
+          = \sqrt{0{,}693 + 0{,}0002} \approx 0{,}83 \\
+  D_{AC} &= \sqrt{\left(\tfrac{0{,}1}{1{,}20}\right)^2 + \left(\tfrac{3.000}{7.581}\right)^2}
+          = \sqrt{0{,}007 + 0{,}157} \approx 0{,}40
+\end{align*}
+
+A ordem se inverte: agora A está mais perto de C. Em unidades de desvio-padrão, a diferença de liquidez entre A e
+B é maior que a diferença de faturamento entre A e C. É para isso que serve a padronização.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{releitura-padronizacao}
+  \caption{As empresas A, B e C antes e depois de padronizar. À esquerda, os dois eixos estão na mesma unidade:
+    a liquidez varia tão pouco perto do faturamento que os três pontos caem numa reta vertical, e A e B parecem
+    iguais. À direita, cada eixo está em desvios-padrão, e o comprimento de cada segmento é a distância
+    $D_{ij}$.}
+\end{figure}
+
+\subsection*{O erro da Eq.~(7)}
+
+O artigo escreve (na notação dele)
+\[
+  d_{ij} = (\mathbf{x}_i - \mathbf{x}_j)\,\Delta^{-1}(\mathbf{x}_i - \mathbf{x}_j)'
+\]
+com $\Delta$ contendo os \textbf{desvios-padrão}. Isso dá $\sum_t (x_{it} - x_{jt})^2 / \sigma_t$, sem raiz.
+Aplicando ao mesmo exemplo:
+\begin{align*}
+  D_{AB} &= \frac{1^2}{1{,}20} + \frac{100^2}{7.581} \approx 0{,}83 + 1{,}32 = 2{,}15 \\
+  D_{AC} &= \frac{0{,}1^2}{1{,}20} + \frac{3.000^2}{7.581} \approx 0{,}01 + 1.187 = 1.187
+\end{align*}
+
+O faturamento volta a dominar. Escrita como está, a fórmula não cumpre o que o próprio texto promete, que é
+eliminar o efeito de escala.
+
+\textbf{Correção:} $\Delta$ deve conter as \textbf{variâncias}, e falta a \textbf{raiz}:
+\[
+  D_{ij} = \sqrt{\sum_{t=1}^{T} \frac{(x_{it} - x_{jt})^2}{\sigma_t^2}}
+\]
+
+\subsection*{O que relaciona com a disciplina}
+
+A ideia mais importante da seção é a \textbf{rede de similaridade}, e ela se entende melhor com a Seção~1.1 das
+notas de aula. Lá a professora separa os \textbf{dados tradicionais}, uma matriz em que as linhas são unidades
+(``um indivíduo, uma empresa ou uma cidade'') e as colunas são características, dos \textbf{dados relacionais}, em
+que a observação é um par de unidades. O artigo começa com dados tradicionais: cada empresa é uma linha com os seus
+índices. A distância $D_{ij}$ é o que transforma esses dados em dados relacionais.
+
+Na Seção~1.2, as notas também distinguem \textbf{rede} (o sistema real) de \textbf{grafo} (a representação
+matemática dela). Aqui não existe rede real por trás: as empresas não se relacionam entre si, e o grafo é
+construído a partir dos atributos. Nos exemplos das aulas (clube de karatê, casamentos florentinos,
+\textit{Les Misérables}), as arestas eram relações observadas.
+
+\subsection*{Conceitos que a turma não viu em aula}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Distância euclidiana padronizada:} não aparece nas notas. A ``distância'' das notas é a geodésica
+    (Def.~1.15), que conta arestas num caminho e não tem nada a ver com esta.
+  \item \textbf{Grafo construído a partir de atributos} (rede de similaridade), como explicado acima.
+\end{itemize}
+
+\subsection*{Pontos críticos}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Erro na fórmula}, demonstrado com o exemplo acima.
+  \item \textbf{Variáveis redundantes:} algumas medem praticamente a mesma coisa. O ratio029 (EBITDA/receita
+    operacional) e o ratio030 (EBITDA/vendas) são quase idênticos, assim como o ratio017 e o ratio018. A distância
+    euclidiana conta essas dimensões duas vezes. A distância de Mahalanobis, que considera as correlações,
+    resolveria isso.
+  \item \textbf{Outliers:} a Tabela~1 mostra valores extremos (o ratio027 vai até 747) e os autores não tratam
+    nenhum. Na distância euclidiana, um valor extremo pesa ao quadrado.
+  \item \textbf{Quais variáveis entram?} O apêndice lista também variáveis binárias e o setor (NACE), mas o texto
+    não diz se elas entram na distância. Distância euclidiana com variáveis binárias é discutível.
+\end{enumerate}
+
+\section*{2.4 A Minimal Spanning Tree}
+
+\subsection*{O que a seção diz}
+
+A matriz $D$ liga todas as empresas entre si. São cerca de 10 milhões de distâncias, e nessa rede completa não dá
+para enxergar nenhum padrão. Os autores então filtram a rede pela \textbf{Minimal Spanning Tree} (MST): a árvore
+que liga as $n$ empresas usando só $n-1$ arestas, com a menor soma de distâncias possível. Cada empresa fica ligada
+apenas às mais parecidas com ela. O resultado é um grafo ponderado $G_{\mathrm{MST}} = (V, E_{\mathrm{MST}}, w)$, no
+sentido da Def.~1.4 das notas, com $V = \{1, \dots, n\}$ e peso $w_{ij} = D_{ij}$ em cada aresta
+$\{i, j\} \in E_{\mathrm{MST}}$.
+
+Para construir a árvore, o texto descreve o \textbf{clustering hierárquico por single linkage} (vizinho mais
+próximo):
+\begin{enumerate}[leftmargin=*]
+  \item Começamos com $n$ grupos, um para cada empresa.
+  \item A cada passo, juntamos os dois grupos mais próximos. A distância entre dois grupos é a menor distância
+    entre um membro de um e um membro do outro: $D(l_a, l_b) = \min_{r \in l_a,\, q \in l_b} D_{rq}$.
+  \item Repetimos até sobrar um grupo só, o que leva $n-1$ passos.
+\end{enumerate}
+Cada junção usa um par de empresas $\{r, q\}$, e esses $n-1$ pares são exatamente as arestas da MST. Na legenda da
+Figura~1, os autores dizem que usaram o \textbf{algoritmo de Kruskal}, que chega na mesma árvore por outro caminho:
+ordenamos todas as arestas da menor para a maior distância e vamos adicionando uma a uma, pulando as que fecham um
+ciclo.
+
+\subsection*{Exemplo}
+
+Voltamos às empresas A, B e C da seção 2.3 e acrescentamos uma empresa D, com liquidez 2,1 e faturamento 3.200
+(parecida com B). As distâncias padronizadas, já em ordem crescente, e o que o Kruskal faz com cada uma:
+
+\begin{center}
+\begin{tabular}{ccl}
+  \toprule
+  Par & Distância & Kruskal \\
+  \midrule
+  $\{B, D\}$ & 0,08 & entra \\
+  $\{A, C\}$ & 0,40 & entra \\
+  $\{A, B\}$ & 0,83 & entra e liga o grupo $\{A, C\}$ ao grupo $\{B, D\}$ \\
+  $\{B, C\}$ & 0,84 & fica de fora: fecharia o ciclo $A, B, C, A$ \\
+  $\{C, D\}$ & 0,91 & fica de fora: fecharia um ciclo \\
+  $\{A, D\}$ & 0,92 & fica de fora: fecharia um ciclo \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+A árvore final é o caminho $C, A, B, D$, com 3 arestas ($n - 1$) e soma $0{,}08 + 0{,}40 + 0{,}83 = 1{,}31$.
+O single linkage faz as mesmas junções: primeiro B com D (0,08), depois A com C (0,40) e, por fim, os dois grupos,
+a 0,83, que é a distância do par $\{A, B\}$.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{releitura-kruskal}
+  \caption{O Kruskal no exemplo das quatro empresas. Em (a), o grafo completo com as 6 distâncias. Em (b) e (c),
+    as arestas entram da menor para a maior; as tracejadas ficam de fora porque fechariam um ciclo. Em (d), o
+    dendrograma do single linkage faz as mesmas junções, nas alturas 0,08, 0,40 e 0,83, que são os pesos das três
+    arestas da MST. As posições dos pontos são ilustrativas; as distâncias são as dos rótulos.}
+\end{figure}
+
+Repare que $\{A, B\}$ e $\{B, C\}$ ficaram quase empatados. Se $D_{BC}$ fosse um pouco menor que 0,83, a árvore
+trocaria $\{A, B\}$ por $\{B, C\}$ e viraria o caminho $A, C, B, D$. A empresa A passaria de grau 2 para grau 1, e C de grau 1
+para grau 2. Voltamos a isso nos pontos críticos.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.8\textwidth]{releitura-instabilidade}
+  \caption{Um quase empate muda a árvore. Basta $D_{BC}$ cair um pouco abaixo de 0,83 para a aresta $\{B, C\}$
+    entrar no lugar de $\{A, B\}$, e o grau de A e de C (em vermelho) se inverte.}
+\end{figure}
+
+\subsection*{O que relaciona com a disciplina}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Grafo ponderado com peso de distância:} a Def.~1.4 das notas já prevê que o peso meça
+    ``intensidade, custo ou distância''. A MST é um caso de peso como distância: peso alto quer dizer empresas
+    \textit{diferentes}, e não ligação forte.
+  \item \textbf{Caminho, ciclo e conexidade:} as Def.~1.14, 1.16 e 1.17 das notas são tudo de que precisamos para
+    definir uma árvore (abaixo).
+  \item \textbf{Densidade e esparsidade:} a densidade da MST (Def.~3.4) é
+    $\delta(G_{\mathrm{MST}}) = (n-1) / \binom{n}{2} = 2/n \approx 0{,}0004$. É um grafo extremamente esparso,
+    no sentido da Seção~3.2 das notas, enquanto o grafo completo de $D$ tem densidade 1.
+  \item \textbf{Agrupamento:} na aula de detecção espectral usamos o $k$-médias, que exige fixar o número de
+    grupos $K$ antes. O single linkage não exige: ele produz todas as junções, de $n$ grupos até 1.
+\end{itemize}
+
+\subsection*{Conceitos que a turma não viu em aula}
+
+Nada desta seção aparece nas notas de aula nem nos slides da disciplina. Precisamos apresentar tudo:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Árvore:} grafo conexo (Def.~1.17) e sem ciclos (Def.~1.16). Com $n$ vértices, tem sempre $n-1$
+    arestas, e entre dois vértices quaisquer existe um único caminho (Def.~1.14). Numa árvore, a distância
+    geodésica $d(i, j)$ é simplesmente o comprimento desse caminho único.
+  \item \textbf{MST:} entre todas as árvores que ligam os $n$ vértices, a de menor soma de pesos. Se não houver
+    distâncias empatadas, ela é única.
+  \item \textbf{Kruskal:} o algoritmo descrito acima (ordenar as arestas e adicionar as que não formam ciclo).
+  \item \textbf{Single linkage e dendrograma:} o clustering hierárquico costuma ser desenhado como um dendrograma.
+    Cortar o dendrograma a uma altura $h$ dá os mesmos grupos que apagar da MST todas as arestas maiores que $h$.
+    É por isso que a MST resume a estrutura de agrupamento das empresas.
+\end{itemize}
+
+\subsection*{Pontos críticos}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Notação circular:} o artigo escreve $d(l_i, l_j) = \min d(l_i, l_j)$, na notação dele. O que se
+    quer dizer é que
+    juntamos o par de grupos com a menor distância entre todos os pares de grupos.
+  \item \textbf{Muita informação descartada:} a MST guarda 4.513 das cerca de 10,2 milhões de distâncias (0,04\%,
+    que é a densidade calculada acima).
+    Se uma empresa tem dois vizinhos quase igualmente próximos, só um deles aparece na árvore.
+  \item \textbf{Instabilidade:} como no exemplo, um quase empate pode mudar a árvore e o grau das empresas.
+    Somado aos outliers e às variáveis redundantes da seção 2.3, pequenas mudanças nos dados podem alterar as
+    variáveis de rede que entram nos modelos.
+  \item \textbf{Rede montada com todas as empresas:} a árvore usa as 4.514 empresas de uma vez, antes da divisão
+    em treino e teste. Uma empresa nova mudaria a árvore, e até o grau de empresas que já estavam nela, e o artigo
+    não diz como pontuá-la. Não é vazamento do default, porque a árvore só usa os índices financeiros, mas o
+    cenário não corresponde ao uso real em uma plataforma.
+  \item \textbf{Por que a MST?} Os autores seguem a tradição de Mantegna e Stanley (redes de correlação entre
+    ações), mas não comparam com outros filtros, como a rede de $k$ vizinhos mais próximos ou uma rede com limiar
+    de distância.
+  \item \textbf{Um grafo sem aleatoriedade:} na disciplina, a rede observada é tratada como realização de um grafo
+    aleatório (Erd\H{o}s--R\'enyi, ERGM, SBM), e por isso fazemos inferência sobre ela. Aqui as arestas são uma função
+    determinística dos índices: dados os balanços, a MST é sempre a mesma. Os modelos da disciplina não se aplicam
+    diretamente a esse grafo.
+\end{enumerate}
+
+\subsection*{Como vamos implementar}
+
+Em Python, a função \texttt{minimum\_spanning\_tree} do \texttt{scipy.sparse.csgraph} recebe a matriz $D$
+($n \times n$, cerca de 160 MB em \texttt{float64}) e devolve a árvore. Cuidado: ela trata distância zero
+como ausência de aresta. Se houver empresas com índices idênticos, precisamos tratar esses casos antes. A
+alternativa é o \texttt{networkx}, com \texttt{minimum\_spanning\_tree(G, algorithm="kruskal")}.
+
+\section*{2.5 Medidas de rede}
+
+\subsection*{O que a seção diz}
+
+Com a MST pronta, os autores tiram de cada empresa algumas variáveis que descrevem a posição dela na rede. Essas
+variáveis depois entram como preditores extras nos modelos de crédito (Logit, LDA, CART e SVM). A ideia vem de
+Chinazzi e Reyes, que usaram medidas de rede numa regressão linear; aqui ela é levada para o credit scoring.
+
+São três medidas por empresa:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Grau} $d_i$, Eq.~(8): número de arestas ligadas à empresa $i$.
+  \item \textbf{Força} $s_i$, Eq.~(9): soma dos pesos das arestas ligadas a $i$. Aqui o peso é a distância.
+  \item \textbf{Comunidade} $z_i$: o grupo da empresa, encontrado pelo método de Louvain, que maximiza a
+    \textbf{modularidade} $Q$ da Eq.~(10).
+\end{itemize}
+
+Seja $W$ a matriz de pesos da MST (Def.~1.7 das notas), com $W_{ij} = D_{ij}$ se $\{i, j\} \in E_{\mathrm{MST}}$
+e $W_{ij} = 0$ caso contrário, e seja $A$ a sua matriz de adjacência, $A_{ij} = \mathbf{1}\{W_{ij} \neq 0\}$.
+As versões corretas das Eq.~(8) a (10) são:
+\[
+  d_i = \sum_{j=1}^{n} A_{ij}
+  \qquad\qquad
+  s_i = \sum_{j=1}^{n} W_{ij}
+  \qquad\qquad
+  Q = \frac{1}{2m} \sum_{i=1}^{n} \sum_{j=1}^{n} \left[ W_{ij} - \frac{s_i\, s_j}{2m} \right]
+      \mathbf{1}\{z_i = z_j\}
+\]
+O grau e a força são exatamente as Def.~1.8 e 1.11 das notas, aplicadas ao grafo da MST. Na modularidade,
+$2m = \sum_{i} s_i$, e pela Proposição~1.12 das notas (o Lema do Aperto de Mãos com pesos) isso é o dobro da soma
+dos pesos de todas as arestas. Ou seja, $m$ é o peso total do grafo.
+
+\subsection*{Exemplo}
+
+Continuamos com a árvore $C, A, B, D$ da seção 2.4, com pesos $W_{AC} = 0{,}40$, $W_{AB} = 0{,}83$ e
+$W_{BD} = 0{,}08$. Aqui $2m = 2 \times 1{,}31 = 2{,}62$, que é também a soma das forças da tabela.
+
+\begin{center}
+\begin{tabular}{lccl}
+  \toprule
+  Empresa & Grau & Força & Leitura \\
+  \midrule
+  A & 2 & $0{,}40 + 0{,}83 = 1{,}23$ & no meio da árvore, longe dos dois vizinhos \\
+  B & 2 & $0{,}83 + 0{,}08 = 0{,}91$ & no meio da árvore \\
+  C & 1 & 0,40 & folha, razoavelmente longe do vizinho \\
+  D & 1 & 0,08 & folha, quase idêntica a B \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+C e D têm o mesmo grau, mas a força separa as duas: D é praticamente uma cópia de B, enquanto C é uma empresa mais
+isolada. Como o peso é uma distância, \textbf{força alta significa empresa diferente dos vizinhos}. É o contrário
+da leitura das notas de aula, em que o peso mede intensidade e força alta indica ligações fortes.
+
+\textbf{Modularidade.} A divisão natural é $\{A, C\}$ e $\{B, D\}$, porque corta a aresta mais longa. Calculando
+$Q$ para essa divisão:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{com distância como peso}, como no artigo: $Q \approx -0{,}16$. A melhor divisão possível é não
+    dividir nada ($Q = 0$). A aresta mais ``pesada'' é justamente $\{A, B\}$, a de maior distância, e a modularidade
+    tenta manter juntas as pontas das arestas pesadas. Ou seja, ela premia juntar as empresas mais diferentes.
+  \item \textbf{com similaridade $1/D_{ij}$ como peso}: $Q \approx 0{,}24$, e essa passa a ser a melhor divisão entre
+    todas as 15 possíveis.
+\end{itemize}
+Conferimos os dois valores em Python, testando todas as partições das 4 empresas. É o argumento para a nossa
+correção de usar similaridade no Louvain.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.8\textwidth]{releitura-medidas}
+  \caption{Grau, força e modularidade na MST do exemplo. Em (a), o grau $d_i$ e a força $s_i$ de cada empresa.
+    Em (b) e (c), a espessura de cada aresta é proporcional ao seu peso, e as cores marcam a divisão
+    $\{A, C\}$ (azul) e $\{B, D\}$ (vermelho). Com distância, a aresta mais grossa é a que a divisão corta, e
+    $Q$ fica negativo. Com similaridade, as arestas mais grossas ficam dentro das comunidades, e $Q$ fica
+    positivo.}
+\end{figure}
+
+\subsection*{O que relaciona com a disciplina}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Grau e força já foram vistos:} grau (Def.~1.8), força (Def.~1.11) e o Lema do Aperto de Mãos
+    (Prop.~1.9 e 1.12) estão no Capítulo~1 das notas. Não precisamos explicá-los nos slides, só dizer que aqui o
+    grafo é a MST e o peso é a distância.
+  \item \textbf{Centralidades:} o Capítulo~2 das notas traz grau, proximidade, intermediação, autovetor, Katz e
+    PageRank. A própria professora observa, na Seção~2.1, que o grau ``captura apenas conexões diretas, ignorando
+    por completo a posição do vértice na estrutura global da rede'', e que isso motiva as outras medidas. O artigo
+    diz que usa medidas locais e globais, mas fica só com grau e força, que são as duas locais. A crítica sai
+    direto das notas.
+  \item \textbf{Grau médio:} pela Def.~3.3 das notas e pelo Lema do Aperto de Mãos, o grau médio de uma árvore é
+    $\bar{d} = 2(n-1)/n \approx 2$.
+  \item \textbf{Comunidades:} nas aulas de SBM, $z_i$ é o rótulo latente da comunidade do vértice $i$, $K$ é
+    fixo e conhecido, e as comunidades são estimadas pelo agrupamento espectral (\texttt{reg.SP} e
+    \texttt{reg.SSP} do \texttt{randnet}). O Louvain é diferente em três pontos: não há modelo probabilístico por
+    trás, $K$ não precisa ser fixado (sai do algoritmo) e ele aceita pesos. A aula de agrupamento espectral diz
+    que aqueles métodos são consistentes para redes simples, ``sem pesos e sem direção'', e a MST tem pesos.
+  \item \textbf{Rótulos são só nomes:} na aula de SBM vimos que o modelo só é identificável a menos de uma
+    permutação dos rótulos. Isso vale também para o Louvain, e pesa no ponto crítico sobre como a comunidade entra
+    nos modelos (abaixo).
+  \item \textbf{Comparar partições:} na aula de agrupamento espectral usamos o NMI para comparar partições. Podemos
+    usar o mesmo NMI para comparar o Louvain com distância e com similaridade.
+\end{itemize}
+
+\subsection*{Conceitos que a turma não viu em aula}
+
+Não encontramos modularidade nem Louvain nas notas, nos slides ou nos scripts da disciplina. Precisamos apresentar
+os dois:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Modularidade:} compara o peso das arestas dentro das comunidades com o que se esperaria ao acaso,
+    mantendo a força de cada nó. O termo $s_i s_j / 2m$ é esse valor esperado. $Q$ perto de 0 indica que a divisão
+    não é melhor que o acaso; valores mais altos indicam comunidades bem separadas.
+  \item \textbf{Método de Louvain} (Blondel et al., 2008): começa com cada nó na sua própria comunidade e repete
+    duas fases. Na primeira, move cada nó para a comunidade vizinha que mais aumenta $Q$. Na segunda, junta cada
+    comunidade em um único nó. Para quando $Q$ não aumenta mais. A ordem em que os nós são visitados é aleatória,
+    então o resultado pode mudar de uma execução para outra.
+\end{itemize}
+
+\subsection*{Pontos críticos}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Eq.~(8) sobre a matriz errada:} o artigo define $\hat{D}_{ij}$ a partir de $d_{ij} > 0$ na matriz
+    completa. Como toda distância entre empresas diferentes é positiva, todas teriam grau $n - 1 = 4.513$ (o grafo
+    completo, com densidade 1), e a variável não serviria para nada. A única leitura que faz sentido é sobre a adjacência da MST. O mesmo vale para
+    a força da Eq.~(9) e para o $m$ da Eq.~(10).
+  \item \textbf{Força como média ou soma:} o texto diz que a força mede a distância \textit{média} até os
+    vizinhos, mas a Eq.~(9) é uma soma. Com a soma, a força cresce junto com o grau.
+  \item \textbf{Eq.~(10):} o artigo escreve $s_i s_i$ e $\delta(c_i, c_i)$. Como $\delta(c_i, c_i)$ vale sempre
+    1, $Q$ ficaria igual para qualquer divisão, e não haveria o que maximizar. O correto é $s_i s_j$ e
+    $\mathbf{1}\{z_i = z_j\}$.
+  \item \textbf{Distância como peso no Louvain:} como mostra o exemplo, a modularidade com distâncias junta as
+    empresas mais diferentes. O certo é usar uma similaridade, como $1/D_{ij}$ ou $e^{-D_{ij}}$.
+  \item \textbf{Grau varia pouco numa árvore:} o grau médio é $\bar{d} \approx 2$. A maioria das empresas tem grau
+    1 (folhas) ou 2, então a variável tem pouca variação para os modelos usarem.
+  \item \textbf{Comunidade como variável:} o artigo não diz como o rótulo da comunidade entra nos modelos. Como
+    vimos na aula de SBM, os rótulos são só nomes: trocar a comunidade 1 pela 2 não muda nada. Usar $z_i$ como
+    número num Logit seria errado, e ele teria de virar variáveis indicadoras (uma por comunidade). O artigo também
+    não informa quantas comunidades o Louvain encontrou nem o valor de $Q$.
+  \item \textbf{Medidas globais prometidas e não usadas:} o texto cita medidas espectrais (Perra e Fortunato,
+    2008), mas nenhuma entra no modelo. Intermediação ou PageRank na MST, que já vimos no Capítulo~2 das notas,
+    seriam extensões naturais.
+\end{enumerate}
+
+\subsection*{Como vamos implementar}
+
+No \texttt{networkx}, com a MST em um grafo \texttt{T}:
+\begin{itemize}[leftmargin=*]
+  \item grau: \texttt{T.degree()}
+  \item força: \texttt{T.degree(weight="dist")}
+  \item comunidades: \texttt{nx.community.louvain\_communities(T, weight="sim", seed=42)}
+\end{itemize}
+Para comparar as duas versões, guardamos dois pesos em cada aresta: a distância (\texttt{dist}), como no artigo,
+e a similaridade (\texttt{sim}), na nossa correção.
+
+\section*{Ideias para a contribuição}
+
+\textit{A preencher.}
+
+\end{document}
