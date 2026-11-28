@@ -1,49 +1,243 @@
 % !TEX root = ../main.tex
-% Giovani: seções 2.3, 2.4 e 2.5 do artigo
+% Giovani: seções 2.3, 2.4 e 2.5 do artigo, organizadas em três passos
+% Notação das notas de aula da disciplina: n, D_ij, d_i (grau), s_i (força), W, A, z_i.
+% Figuras geradas por src/figuras_releitura.py (results/figuras/slides-*).
 
-\section{Rede de similaridade}
+\section{Da tabela de empresas à rede}
 
-\begin{frame}{Distância entre empresas}
-  % A Eq. (7) do artigo está sem a raiz e usa desvios-padrão no lugar das variâncias.
+\begin{frame}{O problema: empresas que não se relacionam}
+  \begin{itemize}
+    \item Cada empresa $i$ é um vetor $\mathbf{x}_i = (x_{i1}, \dots, x_{iT})$ de índices de balanço
+    \item São \alert{dados tradicionais} (unidades $\times$ características), e não \alert{dados relacionais}
+      (notas de aula, Seção 1.1)
+    \item As empresas não se relacionam entre si: não há rede real por trás
+  \end{itemize}
+  \vspace{0.5em}
+  A ideia do artigo é \alert{construir} uma rede a partir dos atributos, em três passos:
+  \vspace{0.3em}
+  \begin{enumerate}
+    \item \textbf{Distância:} quão parecidas são duas empresas
+    \item \textbf{Ligação:} quais empresas ligar, pela Minimal Spanning Tree (MST)
+    \item \textbf{Medidas por empresa:} grau, força e comunidade, que viram covariáveis dos modelos
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Passo 1: distância euclidiana padronizada}
   \[
-    d_{ij} = \sqrt{\sum_{t=1}^{T} \frac{(x_{it} - x_{jt})^2}{s_t^2}}
+    D_{ij} = \sqrt{\sum_{t=1}^{T} \frac{(x_{it} - x_{jt})^2}{\sigma_t^2}}
   \]
   \begin{itemize}
-    \item $s_t$: desvio-padrão da variável $t$
-    \item Distância pequena significa balanços parecidos
-    \item Matriz $D$ de dimensão $N \times N$, completa
+    \item $\sigma_t$: desvio-padrão da variável $t$
+    \item $D = (D_{ij})$: matriz $n \times n$, com $n = 4.514$ empresas (cerca de 10,2 milhões de pares)
+    \item Distância pequena: balanços parecidos
+    \item Não é a distância geodésica $d(i, j)$ das notas (Def.~1.15), que conta arestas num caminho
   \end{itemize}
+  \vfill
+  {\footnotesize\textcolor{gray}{A Eq.~(7) do artigo está sem a raiz e divide pelo desvio-padrão, e não pela
+    variância. Escrita assim, o faturamento volta a dominar a distância.}}
 \end{frame}
 
-\begin{frame}{Minimal Spanning Tree}
+\begin{frame}{Passo 1: por que padronizar}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figuras/slides-padronizacao}
+
+  \raggedright\small
+  Sem padronizar, o faturamento ($\sigma \approx 7.581$) domina e a liquidez ($\sigma \approx 1{,}20$) some.
+  Em desvios-padrão, a ordem se inverte: A fica mais perto de C do que de B.
+\end{frame}
+
+\begin{frame}{Passo 2: quais empresas ligar?}
   \begin{itemize}
-    \item Árvore com $N-1$ arestas que liga todas as empresas com a menor soma de distâncias
-    \item Kruskal: ordenar as arestas pela distância e adicionar as que não formam ciclo
-    \item Equivale ao clustering hierárquico por single linkage
+    \item Ligar todas com todas dá o grafo completo: $\binom{n}{2} \approx 10{,}2$ milhões de arestas, e todo
+      vértice tem grau $d_i = n - 1$. O grau não distingue ninguém
+    \item Precisamos de uma regra para manter só as ligações relevantes
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{Minimal Spanning Tree (MST):}
+  \begin{itemize}
+    \item \textbf{Árvore:} grafo conexo (Def.~1.17) e sem ciclos (Def.~1.16), com $n - 1$ arestas
+    \item \textbf{MST:} a árvore que liga os $n$ vértices com a \alert{menor soma de distâncias}
+    \item Resultado: grafo ponderado (Def.~1.4) $G_{\mathrm{MST}} = (V, E_{\mathrm{MST}}, w)$, com
+      $w_{ij} = D_{ij}$, e densidade $2/n \approx 0{,}0004$
+  \end{itemize}
+  \vspace{0.4em}
+  O que a MST garante:
+  \begin{itemize}
+    \item Todas as empresas ficam conectadas
+    \item Cada empresa fica ligada à sua \alert{vizinha mais parecida}; algumas ligações mais longas servem de ponte
+      entre grupos
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Medidas de rede}
-  % As Eq. (8) e (9) do artigo precisam ser lidas sobre a adjacência da MST.
-  Seja $A$ a matriz de adjacência da MST.
+\begin{frame}{Passo 2: construindo a MST com o algoritmo de Kruskal}
+  \begin{enumerate}
+    \item Ordenar as arestas da menor para a maior distância
+    \item Adicionar uma a uma, pulando as que fecham um ciclo
+    \item Parar quando houver $n - 1$ arestas
+  \end{enumerate}
+  \centering
+  \includegraphics[width=0.9\textwidth]{figuras/slides-kruskal}
+
+  \raggedright\small
+  Exemplo com 4 empresas: a árvore final é o caminho $C, A, B, D$, com soma $0{,}08 + 0{,}40 + 0{,}83 = 1{,}31$.
+  A ponte $\{A, B\}$ só existe para unir os grupos $\{A, C\}$ e $\{B, D\}$.
+\end{frame}
+
+\begin{frame}{Passo 2: single linkage, a mesma árvore}
+  Não é um passo a mais: é a \alert{mesma construção}, vista como agrupamento.
+  No texto, o artigo fala em single linkage; na legenda da Figura~1, em Kruskal.
+  \vspace{0.3em}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      Single linkage (clustering hierárquico):
+      \begin{enumerate}
+        \item Começa com $n$ grupos, um por empresa
+        \item Junta os dois grupos mais próximos, com
+          \[
+            D(l_a, l_b) = \min_{r \in l_a,\, q \in l_b} D_{rq}
+          \]
+        \item Repete até sobrar um grupo ($n - 1$ junções)
+      \end{enumerate}
+      \begin{itemize}
+        \item Cada junção usa uma aresta da MST
+        \item Ao contrário do $k$-médias da aula de agrupamento espectral, não precisa fixar $K$
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figuras/slides-dendrograma}
+
+      \small Junções em 0,08, 0,40 e 0,83: os pesos das arestas da MST
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Medidas por empresa}
+
+\begin{frame}{Passo 3: grau e força}
+  Matriz de pesos $W$: $W_{ij} = D_{ij}$ se $\{i, j\} \in E_{\mathrm{MST}}$ e $0$ caso contrário;
+  adjacência $A_{ij} = \mathbf{1}\{W_{ij} \neq 0\}$.
   \[
-    k_i = \sum_{j=1}^{N} A_{ij}
+    d_i = \sum_{j=1}^{n} A_{ij}
     \qquad\qquad
-    s_i = \sum_{j=1}^{N} A_{ij}\, d_{ij}
+    s_i = \sum_{j=1}^{n} W_{ij}
   \]
   \begin{itemize}
-    \item Grau $k_i$: grau 1 indica uma folha da árvore
-    \item Força $s_i$: soma das distâncias até os vizinhos na árvore
+    \item As mesmas definições das notas (Def.~1.8 e 1.11), aplicadas à MST
+    \item Grau 1: a empresa é uma folha, na ponta da árvore
+    \item O peso é distância: \alert{força alta significa empresa diferente dos vizinhos}
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.72\textwidth]{figuras/slides-grau-forca}
+
+  \raggedright
+  {\footnotesize\textcolor{gray}{Nas Eq.~(8) e (9) do artigo, as somas aparecem sobre a matriz completa. Assim, todas
+    as empresas teriam $d_i = n - 1$; a leitura que faz sentido é sobre a MST.}}
+\end{frame}
+
+\begin{frame}{Passo 3: comunidades}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      Pense numa turma da escola:
+      \begin{itemize}
+        \item cada aluno é um vértice
+        \item cada amizade é uma aresta
+      \end{itemize}
+      \vspace{0.4em}
+      Uma \alert{comunidade} é um grupinho: \alert{muitas ligações dentro}, poucas para fora.
+      \vspace{0.6em}
+
+      Na MST, uma comunidade é um \alert{galho}: empresas parecidas, ligadas em cadeia.
+      \vspace{0.6em}
+
+      Para encontrar os grupos, é preciso \alert{escolher um método}. O artigo usa o \alert{Louvain}.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figuras/slides-comunidades}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Passo 3: modularidade, a nota de uma divisão}
+  Dada uma divisão em grupos, a pergunta é: \alert{há mais ligações dentro dos grupos do que o acaso daria?}
+  \[
+    Q = \frac{1}{2m} \sum_{i=1}^{n} \sum_{j=1}^{n} \left[ W_{ij} - \frac{s_i\, s_j}{2m} \right]
+        \mathbf{1}\{z_i = z_j\},
+    \qquad 2m = \sum_{i=1}^{n} s_i
+  \]
+  \begin{itemize}
+    \item $z_i$: comunidade da empresa $i$, como no SBM
+    \item $W_{ij}$: peso observado entre $i$ e $j$
+    \item $s_i s_j / 2m$: peso esperado ao acaso, mantendo a força de cada vértice
+    \item $Q \approx 0$: a divisão não é melhor que o acaso; $Q$ alto: grupos bem separados
+  \end{itemize}
+  \vfill
+  {\footnotesize\textcolor{gray}{A Eq.~(10) do artigo traz $s_i s_i$ e $\delta(c_i, c_i)$. Como
+    $\delta(c_i, c_i) = 1$ sempre, $Q$ não dependeria da divisão.}}
+\end{frame}
+
+\begin{frame}{Passo 3: método de Louvain}
+  \begin{itemize}
+    \item A modularidade é a \alert{nota}; o Louvain é a \alert{busca} pela divisão de maior nota
+    \item Testar todas as divisões é impossível: com $n = 4.514$, o número de divisões é astronômico
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/slides-louvain}
+
+  \raggedright
+  \begin{enumerate}
+    \item Cada vértice começa sozinho, na sua própria comunidade
+    \item Um de cada vez, cada vértice muda para a comunidade do vizinho que mais aumenta $Q$
+    \item Quando ninguém mais muda, cada comunidade vira um vértice só, e voltamos ao passo 2
+  \end{enumerate}
+  Para quando $Q$ não aumenta mais (Blondel et al., 2008).
+\end{frame}
+
+\begin{frame}{Passo 3: Louvain e o SBM das aulas}
+  Nas aulas 11 e 12, as comunidades vinham do SBM e do agrupamento espectral. O Louvain é diferente:
+  \begin{itemize}
+    \item Não há modelo probabilístico: é uma heurística
+    \item $K$ não é fixado, sai do algoritmo
+    \item Aceita pesos (os métodos espectrais vistos são para redes sem pesos)
+    \item Os rótulos $z_i$ são só nomes, e o resultado depende da ordem de visita (fixamos a semente)
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Comunidades: Louvain e modularidade}
-  % A Eq. (10) do artigo traz s_i s_i e delta(c_i, c_i); aqui está a forma correta.
-  \[
-    Q = \frac{1}{2m} \sum_{i,j} \left[ A_{ij} - \frac{s_i s_j}{2m} \right] \delta(c_i, c_j)
-  \]
+\begin{frame}{Passo 3: qual peso usar no Louvain}
   \begin{itemize}
-    \item Compara o peso dentro das comunidades com o esperado ao acaso
-    \item Louvain: mover nós entre comunidades e agregar, repetindo enquanto $Q$ aumenta
+    \item A modularidade tenta manter juntas as pontas das arestas de \alert{maior peso}
+    \item Com peso igual à distância, ela premia juntar as empresas \alert{mais diferentes}
   \end{itemize}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figuras/slides-modularidade}
+
+  \raggedright
+  Mesma divisão, $\{A, C\}$ (azul) e $\{B, D\}$ (vermelho): $Q$ negativo com distância e positivo com
+  similaridade. Por isso, na nossa versão, o Louvain usa a similaridade $1/D_{ij}$.
+\end{frame}
+
+\begin{frame}{Do grafo para o modelo de crédito}
+  Cada empresa ganha três covariáveis novas, calculadas na MST:
+  \vspace{0.5em}
+  \begin{center}
+    \small
+    \begin{tabular}{lcccccc}
+      \toprule
+      Empresa & Índices de balanço & Grau $d_i$ & Força $s_i$ & Comunidade $z_i$ & Default \\
+      \midrule
+      A & $x_{A1}, \dots, x_{AT}$ & 2 & 1,23 & 1 & ? \\
+      B & $x_{B1}, \dots, x_{BT}$ & 2 & 0,91 & 2 & ? \\
+      C & $x_{C1}, \dots, x_{CT}$ & 1 & 0,40 & 1 & ? \\
+      D & $x_{D1}, \dots, x_{DT}$ & 1 & 0,08 & 2 & ? \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Modelo básico:} só os índices de balanço
+    \item \textbf{Modelo com rede:} índices, grau, força e comunidade
+    \item A comunidade é um rótulo: entra como variáveis indicadoras, uma por grupo
+  \end{itemize}
+  \vspace{0.3em}
+  Logit, LDA, CART e SVM são comparados nos dois cenários (Tabela~2).
 \end{frame}
