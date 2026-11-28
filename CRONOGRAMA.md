@@ -5,48 +5,67 @@ são nos dias 03 e 04/12 e a ordem é sorteada na hora, então precisamos estar 
 
 Vamos marcando `[x]` conforme terminamos cada tarefa.
 
+> **Replanejado em 24/11.** As semanas 1 e 2 atrasaram: a releitura das seções ficou para 24/11 e a replicação
+> ainda não começou. Juntamos replicação e contribuição na reta final e cortamos os itens opcionais.
+
 ---
 
-## Semana 1: base (09 a 15/11)
+## Já feito
 
 - [x] Reunião inicial: dividir a releitura e colocar os nomes no [README](README.md#grupo)
 - [x] Enviar o e-mail com o artigo para a professora
-- [ ] Confirmar com a professora que o artigo foi aprovado
-- [ ] Todos nós fazemos a leitura panorâmica do artigo inteiro (até 13/11)
-- [ ] Cada um relê em detalhe as próprias seções (até 15/11)
-- [ ] Baixar o Supplementary Material e anotar o que tem nele em `data/README.md`
 - [x] Escolher a linguagem: Python
 - [x] Escolher a ferramenta dos slides: LaTeX (Beamer)
-- [ ] Fechar o escopo da contribuição
+- [x] Estrutura dos slides no repositório, com PDF gerado automaticamente pelo GitHub
+
+## Pendências da fase inicial
+
+- [ ] Confirmar com a professora que o artigo foi aprovado
 - [ ] Todos com acesso ao repositório (clonar e fazer um commit de teste)
+- [ ] Baixar o Supplementary Material e anotar o que tem nele em `data/README.md`
 
-## Semana 2: replicação (16 a 22/11)
+## Terça, 24/11: releituras e contribuição
 
-Atenção: 20/11 (sexta) é feriado.
+- [ ] Cada um entrega a releitura das próprias seções em `docs/releitura/`
+- [ ] Reunião: cada um explica as suas seções para os outros três
+- [ ] Reunião: fechar o escopo da contribuição e quem faz cada parte
 
-- [ ] Carregar os dados, montar a matriz de distância euclidiana padronizada e a MST
-- [ ] Calcular grau, força e comunidades (Louvain) de cada empresa e refazer a Figura 1 (MST colorida por default)
-- [ ] Rodar Logit, LDA, CART e SVM com 10 divisões aleatórias de treino e teste e calcular AUC, KS, Gini e acurácia
-- [ ] Meta da semana: chegar perto da Tabela 2 (AUC da Logit de 79,6 para 80,8)
-- [ ] Começar os slides de conceitos preliminares (MST, modularidade, curva ROC e AUC)
-- [ ] Reunião no fim da semana, em que cada um explica as suas seções para os outros três
+## Quarta e quinta, 25 e 26/11: slides das seções e dados
 
-## Semana 3: contribuição e slides (23 a 29/11)
+- [ ] Cada um passa a sua releitura para o próprio arquivo em `slides/secoes/`
+- [ ] Carregar os dados do artigo, montar a matriz de distância e a MST
+- [ ] Calcular grau, força e comunidades e refazer a Figura 1
+- [ ] Rodar os modelos com e sem variáveis de rede e comparar com a Tabela 2
+- [ ] 
 
-- [ ] Teste de DeLong e intervalos de confiança entre as 10 divisões
-- [ ] Rede construída só com o conjunto de treino, para simular a chegada de empresas novas (o artigo parece montar a rede com todas as empresas antes de separar o teste)
-- [ ] Louvain usando similaridade (1/d ou exp(-d)) no lugar da distância
-- [ ] *Opcional:* aplicar o método na base da Bondora
-- [ ] *Opcional:* trocar a MST por kNN ou por uma rede com limiar e testar outras centralidades (betweenness, PageRank)
-- [ ] **27/11 (sexta): primeira versão completa dos slides**
-- [ ] **28 ou 29/11: primeiro ensaio cronometrado (25 min)**
+## Sexta, 27/11: primeira versão dos slides
 
-## Semana 4: fechamento (30/11 a 02/12)
+- [ ] **Slides das seções do artigo completos** (contexto, método e resultados)
+- [ ] Revisão cruzada: cada um lê os slides de outra pessoa
 
-- [ ] 30/11 (segunda): ajustes depois do ensaio
-- [ ] 01/12 (terça): segundo ensaio, gerar o PDF e revisar tudo
-- [ ] **02/12 (quarta): enviar o PDF** (nossa meta é até o meio-dia; o limite é 18h)
-- [ ] 03 e 04/12: apresentação
+## Sábado e domingo, 28 e 29/11: contribuição
+
+- [ ] Código da contribuição rodando
+- [ ] Slides da contribuição e da análise crítica em `slides/secoes/grupo.tex`
+- [ ] Definir quem apresenta cada bloco
+
+## Segunda, 30/11: primeiro ensaio
+
+- [ ] **Ensaio cronometrado (25 min)**
+- [ ] Lista de ajustes
+
+## Terça, 01/12: fechamento
+
+- [ ] Ajustes do ensaio
+- [ ] Segundo ensaio
+- [ ] Slide final exigido pelo enunciado (seção 1.6)
+- [ ] Gerar e revisar o PDF final
+
+## Quarta, 02/12: entrega
+
+- [ ] **Enviar o PDF** (nossa meta é até o meio-dia; o limite é 18h)
+
+## Quinta e sexta, 03 e 04/12: apresentação
 
 ---
 
