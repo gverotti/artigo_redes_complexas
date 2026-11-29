@@ -38,6 +38,31 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{Índices financeiros}
+  Cada empresa é descrita por $T$ índices de balanço e DRE (Tabela~1 e Apêndice~A do artigo):
+  \vspace{0.4em}
+  \small
+  \begin{center}
+    \begin{tabular}{@{}p{0.22\textwidth}p{0.70\textwidth}@{}}
+      \toprule
+      Grupo & Índices (código no artigo) \\
+      \midrule
+      Endividamento & (Ativo $-$ PL)/PL (001); (dívida LP + empréstimos)/PL (002); Ativo/Passivo (003) \\
+      Liquidez & Ativo circulante/Passivo circulante (004); (Ativo circulante $-$ estoques)/Passivo circulante (005) \\
+      Cobertura de juros & EBIT/juros (008); EBITDA/juros (027); juros/(lucro antes de impostos + juros) (019);
+        (PL + passivo não circulante)/ativo fixo (006) \\
+      Rentabilidade & (lucro antes de impostos + juros)/Ativo (011); lucro líquido/PL (012);
+        EBITDA/receita (029); EBITDA/vendas (030) \\
+      Eficiência & Receita/Ativo (017); Vendas/Ativo (018); DIO, DPO, DSO; faturamento (\textit{turnover}) \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vfill
+  {\footnotesize\textcolor{gray}{A Tabela~1 traz 19 variáveis; o Apêndice~A lista outras (ratio013, restrições 036 a 040, NACE), e o artigo
+    não diz se entram nos modelos. DIO, DPO e DSO são definidos como razões, mas os valores (ordem de 100) parecem dias.}}
+\end{frame}
+
+
 \begin{frame}{Modelos de classificação}
   \textbf{Regressão logística} (Logit), com $p_n$ a probabilidade de default da empresa $n$:
   \[
