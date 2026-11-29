@@ -4,6 +4,30 @@
 
 \section{Resultados e replicação}
 
+\begin{frame}{O que o artigo compara}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Modelo básico (sem rede)}
+      \begin{itemize}
+        \item Só as razões financeiras do balanço de cada empresa
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Modelo com rede}
+      \begin{itemize}
+        \item As mesmas razões financeiras
+        \item \alert{Mais} três variáveis da MST: grau, força e comunidade (Louvain)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \begin{itemize}
+    \item Os mesmos quatro modelos nos dois cenários: Logit, LDA, CART e SVM
+    \item Avaliação em 10 divisões aleatórias treino/teste, com AUC, KS, Gini e acurácia médios
+    \item O \alert{ganho} é a diferença entre o modelo com rede e o básico, e é isso que a Tabela~2 mostra
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Como replicamos o artigo}
   \begin{itemize}
     \item Partimos da base e do código em R do Supplementary Material e \alert{reimplementamos tudo em Python}
