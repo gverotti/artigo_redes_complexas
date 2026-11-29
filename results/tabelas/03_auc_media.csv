@@ -1,0 +1,5 @@
+modelo,basico,louvain_rotulo,sbm_rotulo,louvain_taxa,sbm_taxa
+Logit,79.82,81.37,80.7,81.5,81.51
+LDA,77.88,79.89,79.21,80.8,80.75
+CART,72.32,72.17,72.2,71.42,71.2
+SVM,76.83,76.13,77.66,75.98,76.27
