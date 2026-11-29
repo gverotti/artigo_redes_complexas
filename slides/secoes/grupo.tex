@@ -1,52 +1,189 @@
 % !TEX root = ../main.tex
-% Parte feita por todos nós. Combinem no grupo antes de editar este arquivo.
+% Parte feita por todos nós: análise crítica, contribuição e fechamento.
+% Números: results/tabelas/02_*.csv e 03_*.csv (notebooks src/02_contribuicao.ipynb e src/03_sbm.ipynb).
 
 \section{Análise crítica}
 
-\begin{frame}{Problemas de notação}
+\begin{frame}{Erros no texto do artigo}
   \begin{itemize}
-    \item Eq. (2): falta o sinal negativo na logística
-    \item Eq. (7): falta a raiz e usa desvios-padrão no lugar das variâncias
-    \item Eq. (8): faltam os valores 1 e 0 na definição de $\hat{D}$
-    \item Eq. (10): $s_i s_i$ e $\delta(c_i, c_i)$ tornam $Q$ independente das comunidades
-    \item Tabela 2: KS e Gini trocados para CART e SVM
+    \item \textbf{Eq.~(2):} falta o sinal negativo na logística
+    \item \textbf{Eq.~(7):} a distância está sem a raiz e divide pelo desvio-padrão, e não pela variância
+    \item \textbf{Eq.~(8) e (9):} grau e força aparecem sobre a matriz completa de distâncias, em que toda empresa
+      teria grau $n - 1$. O certo é sobre a MST
+    \item \textbf{Eq.~(10):} a modularidade traz $s_i s_i$ e $\delta(c_i, c_i)$, o que a torna igual para qualquer
+      divisão
+    \item \textbf{Tabela~2:} colunas de KS e Gini trocadas no CART e na SVM
   \end{itemize}
+  \vspace{0.5em}
+  O código dos autores faz as contas certas: \alert{os erros estão só no texto}.
 \end{frame}
 
-\begin{frame}{Limitações do método}
+\begin{frame}{Problemas no código e no desenho do estudo}
+  Lendo o código em R, encontramos:
   \begin{itemize}
-    \item Nenhum teste de significância para o ganho de AUC
-    \item Rede montada com todas as empresas; não explica como pontuar uma empresa nova
-    \item MST guarda só $N-1$ arestas
-    \item Distância euclidiana sensível a outliers
-    \item Acurácia pouco informativa com 11\% de default
+    \item A \alert{comunidade entra no modelo como número} (1, 2, 3, \dots), mas os rótulos são só nomes
+    \item O Louvain usa a \alert{distância como peso}: tende a juntar as empresas mais diferentes
+    \item Os resultados da \alert{SVM vêm de uma única divisão}, sem média; a acurácia de todos os modelos é
+      calculada no treino, e não no teste
+    \item A seleção de variáveis e a rede usam \alert{todas as empresas}, antes de separar o teste
+    \item \alert{Nenhum teste de significância} para o ganho de AUC
   \end{itemize}
 \end{frame}
 
 \section{Nossa contribuição}
 
-\begin{frame}{Nossa contribuição}
+\begin{frame}{Três perguntas que o artigo deixa em aberto}
+  \begin{enumerate}
+    \item \textbf{O default se agrupa mesmo na árvore?}\\
+      O artigo só olha a figura. Testamos com permutação
+    \vspace{0.4em}
+    \item \textbf{O ganho de AUC é real ou é variação de amostra?}\\
+      O artigo compara médias. Medimos a incerteza com validação cruzada repetida
+    \vspace{0.4em}
+    \item \textbf{E o SBM, que vimos na disciplina?}\\
+      O artigo usa o Louvain. Trocamos pelo SBM e comparamos
+  \end{enumerate}
+  \vspace{0.6em}
+  Ideia comum: a MST é uma função dos balanços, então a incerteza vem de \alert{quais empresas estão na amostra}.
+  Medimos tudo \alert{reamostrando}.
+\end{frame}
+
+\begin{frame}{1. Uma forma melhor de ver a árvore}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figuras/slides-mst-radial.png}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \begin{itemize}
+        \item A mesma MST, em \textbf{layout radial}: a raiz é o centro da árvore e cada galho se abre em leque
+        \item O layout de molas da Figura~1 é genérico e embola a árvore
+        \item Aqui aparece o que a Figura~1 esconde: \alert{o default se concentra em alguns galhos}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{1. O agrupamento é real? Teste de permutação}
+  Mantemos a árvore e \textbf{embaralhamos} quem está em default, 5.000 vezes: é o que o acaso produziria.
+  \vspace{0.3em}
+
+  \centering
+  \includegraphics[width=0.88\textwidth]{figuras/slides-permutacao}
+
+  \raggedright\small
   \begin{itemize}
-    \item \textit{a definir}
+    \item \textbf{(a)} 174 ligações entre duas empresas em default, contra 55 ao acaso ($p < 0{,}001$). Vizinhas de
+      empresas em default estão em default 36,8\% das vezes; de ativas, 7,4\%
+    \item \textbf{(b)} As folhas têm mais default (12,5\% contra 10,1\%, $p = 0{,}009$), mas o efeito é pequeno
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{2. O ganho é real? Validação cruzada repetida}
+  \begin{itemize}
+    \item Repetimos a validação cruzada 10 vezes, cada uma com 10 partes: \textbf{100 divisões}
+    \item Em cada divisão $j$, ganho pareado
+      $\Delta_j = \text{AUC}^{\text{rede}}_j - \text{AUC}^{\text{básico}}_j$
+    \item As divisões compartilham quase todo o treino, então \alert{não são independentes}. Usamos a correção de
+      Nadeau e Bengio (2003):
+  \end{itemize}
+  \[
+    \widehat{\text{Var}}(\bar\Delta) = \left( \frac{1}{J} + \frac{n_{\text{teste}}}{n_{\text{treino}}} \right) s^2,
+    \qquad
+    \frac{\bar\Delta}{\sqrt{\widehat{\text{Var}}(\bar\Delta)}} \sim t_{J-1},
+    \qquad J = 100
+  \]
+  \begin{itemize}
+    \item Como $n_{\text{teste}}/n_{\text{treino}} \approx 0{,}11 \gg 1/J$, o erro-padrão correto é cerca de
+      3,5 vezes o ingênuo
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{2. O ganho é real? Resultado}
+  \centering
+  \includegraphics[width=0.85\textwidth]{figuras/slides-ganho-auc}
+
+  \raggedright\small
+  Cada ponto é uma divisão; a barra vermelha é o IC 95\% corrigido.
+  \begin{itemize}
+    \item \textbf{Logit:} +1,55 [0,56; 2,54] e \textbf{LDA:} +2,01 [1,14; 2,88]: \alert{ganho real}
+    \item \textbf{CART e SVM:} o intervalo contém o zero, \alert{sem ganho}
+    \item Sem a correção, a SVM pareceria \alert{piorar} com a rede (IC ingênuo de $-1{,}20$ a $-0{,}18$)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. E o SBM da disciplina?}
+  O SBM não substitui a MST (precisa de uma rede pronta): ele entra \alert{no lugar do Louvain}, para achar as
+  comunidades. Usamos o agrupamento espectral da aula~12.
+  \vspace{0.3em}
+
+  \centering
+  \includegraphics[width=0.88\textwidth]{figuras/slides-sbm}
+
+  \raggedright\small
+  \begin{itemize}
+    \item \textbf{Toda árvore é bipartida:} o espectro é simétrico ($\pm\lambda$) e o algoritmo da aula, que usa os
+      maiores $|\lambda|$, falha. Usando só os autovalores positivos, funciona
+    \item Ajustado, o SBM \alert{empata} com o Louvain (NMI = 0,90) e ainda exige escolher $K$
   \end{itemize}
 \end{frame}
 
 \section{Considerações finais}
 
+\begin{frame}{O que concluímos}
+  \textbf{O que se sustenta}
+  \begin{itemize}
+    \item O default se agrupa na árvore, muito além do acaso
+    \item O ganho com a rede é real na Logit e na LDA, de 1,5 a 2 pontos de AUC
+  \end{itemize}
+  \textbf{O que não se sustenta}
+  \begin{itemize}
+    \item O ganho na SVM; e a afirmação sobre as folhas tem efeito pequeno
+    \item A comunidade como número: com a taxa de default da comunidade, calculada no treino, a LDA ganha 2,9
+      pontos em vez de 2,0
+  \end{itemize}
+  \textbf{O que aprendemos}
+  \begin{itemize}
+    \item A MST é uma árvore bipartida, um caso difícil para os métodos espectrais
+    \item O SBM empata com o Louvain: a escolha dos autores se justifica
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Referências}
-  \small
+  \footnotesize
   \begin{itemize}
     \item Giudici, P., Hadji-Misheva, B. \& Spelta, A. (2019). Network Based Scoring Models to Improve Credit Risk
       Management in Peer to Peer Lending Platforms. \textit{Frontiers in Artificial Intelligence}, 2:3.
+    \item Kruskal, J. B. (1956). On the shortest spanning subtree of a graph and the traveling salesman problem.
+      \textit{Proceedings of the AMS}, 7(1), 48--50.
     \item Mantegna, R. N. \& Stanley, H. E. (1999). \textit{Introduction to Econophysics}. Cambridge University Press.
-    \item Blondel, V. D. et al. (2008). Fast unfolding of communities in large networks. \textit{J. Stat. Mech.}
-    \item Newman, M. E. J. (2006). Modularity and community structure in networks. \textit{PNAS}, 103.
+    \item Blondel, V. D., Guillaume, J.-L., Lambiotte, R. \& Lefebvre, E. (2008). Fast unfolding of communities in
+      large networks. \textit{Journal of Statistical Mechanics}, P10008.
+    \item Newman, M. E. J. (2006). Modularity and community structure in networks. \textit{PNAS}, 103(23).
+    \item Holland, P. W., Laskey, K. B. \& Leinhardt, S. (1983). Stochastic blockmodels: first steps.
+      \textit{Social Networks}, 5(2), 109--137.
+    \item Nadeau, C. \& Bengio, Y. (2003). Inference for the generalization error. \textit{Machine Learning}, 52,
+      239--281.
+    \item Cerqueira, A. (2026). \textit{Inferência Estatística em Redes}. Notas de aula, DEs/UFSCar.
   \end{itemize}
 \end{frame}
 
 % Slide exigido pelo enunciado (seção 1.6).
 \begin{frame}{Ferramentas utilizadas}
+  \small
+  \textbf{Inteligência artificial:} Claude (Anthropic), pelo Claude Code, usado para:
   \begin{itemize}
-    \item \textit{a preencher}
+    \item busca, tradução e leitura dos artigos candidatos e resumo do artigo escolhido
+    \item organização do repositório, do cronograma e da documentação
+    \item compreensão dos conceitos (MST, Louvain, SBM, Erdős--Rényi) e conferência da releitura com o material da
+      disciplina
+    \item reimplementação do código R dos autores em Python e elaboração das análises da contribuição
+    \item figuras e preparação dos slides
   \end{itemize}
+  \textbf{Software:} Python (polars, numpy, scipy, igraph, scikit-learn, statsmodels, matplotlib), \LaTeX{}
+  (Beamer), Git e GitHub.
+  \vspace{0.4em}
+
+  Todos os resultados foram conferidos pelo grupo, que é responsável pelo conteúdo apresentado. Código e
+  resultados: \texttt{github.com/gverotti/artigo\_redes\_complexas}
 \end{frame}

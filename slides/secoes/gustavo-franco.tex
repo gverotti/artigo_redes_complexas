@@ -1,18 +1,28 @@
 % !TEX root = ../main.tex
-% Gustavo Franco: seção 4 do artigo
+% Gustavo Franco: seção 4 do artigo (conclusão dos autores)
 
 \section{Conclusão do artigo}
 
 \begin{frame}{Conclusões dos autores}
   \begin{itemize}
-    \item Informação topológica da rede de similaridade melhora o credit scoring
-    \item Proposta como sinal de alerta antecipado para reguladores e plataformas
+    \item A informação \alert{topológica} da rede de semelhança entre as empresas melhora o desempenho dos modelos
+      de credit scoring
+    \item As empresas em default ocupam regiões específicas da rede: ficam nas folhas e formam grupos
+    \item O método é proposto como ferramenta para plataformas P2P e para reguladores identificarem empresas de
+      risco
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Trabalhos futuros apontados no artigo}
+\begin{frame}{Trabalhos futuros apontados pelos autores}
   \begin{itemize}
-    \item Tratar amostras desbalanceadas
-    \item Combinar múltiplas fontes de dados
+    \item Tratar o desbalanceamento das classes (só 11\% de default)
+    \item Combinar outras fontes de dados com os balanços
+  \end{itemize}
+  \vspace{0.8em}
+  O artigo não discute:
+  \begin{itemize}
+    \item se o ganho de AUC é estatisticamente significativo
+    \item como calcular as medidas de rede de uma empresa nova que chega à plataforma
+    \item por que usar a MST e o Louvain, e não outras escolhas
   \end{itemize}
 \end{frame}

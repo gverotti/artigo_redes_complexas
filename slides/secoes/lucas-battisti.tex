@@ -1,37 +1,76 @@
 % !TEX root = ../main.tex
-% Lucas Battisti: seção 3 do artigo
+% Lucas Battisti: seção 3 do artigo (resultados) e a nossa replicação
+% Números da replicação: results/tabelas/01_replicacao_tabela2.csv (notebook src/01_replicacao.ipynb).
 
-\section{Resultados}
+\section{Resultados e replicação}
 
-\begin{frame}{A MST colorida por default}
-  % Colocar aqui a Figura 1 (ou a nossa versão dela, gerada em results/).
+\begin{frame}{Como replicamos o artigo}
   \begin{itemize}
-    \item Empresas em default concentradas nas folhas da árvore
-    \item Aparecem agrupadas, sugerindo comunidades
+    \item Partimos da base e do código em R do Supplementary Material e \alert{reimplementamos tudo em Python}
+    \item Conferências:
+      \begin{itemize}
+        \item médias e desvios-padrão batem com a Tabela~1 do artigo
+        \item a distância do código é a fórmula correta (o erro da Eq.~(7) está só no texto)
+        \item a seleção stepwise por AIC escolhe as \alert{mesmas 13 variáveis} do código dos autores
+        \item as 10,2 milhões de distâncias são todas diferentes: a MST é única
+      \end{itemize}
+    \item Única diferença inevitável: as divisões treino/teste são sorteadas por outro gerador aleatório
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Desempenho com e sem variáveis de rede}
-  % Gini recalculado como 2*AUC - 1: no artigo, KS e Gini estão trocados para CART e SVM.
+\begin{frame}{A MST colorida por default (Figura 1)}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figuras/slides-mst-molas.png}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \begin{itemize}
+        \item Nossa versão da Figura~1: as 4.514 empresas e as 4.513 ligações da MST
+        \item Vermelho: empresas em default
+        \item O artigo afirma que as empresas em default ficam \alert{nas folhas} da árvore e \alert{agrupadas}
+        \item O artigo só olha a figura: não testa nenhuma das duas afirmações
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Tabela 2: artigo e nossa replicação}
   \centering
+  AUC média nas 10 divisões (\%)
+  \vspace{0.4em}
+
   \begin{tabular}{lcccccc}
     \toprule
-    & \multicolumn{2}{c}{AUC} & \multicolumn{2}{c}{Gini} & \multicolumn{2}{c}{Acurácia} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-    Modelo & Básico & Rede & Básico & Rede & Básico & Rede \\
+    & \multicolumn{3}{c}{Artigo} & \multicolumn{3}{c}{Nossa replicação} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Modelo & Básico & Rede & Ganho & Básico & Rede & Ganho \\
     \midrule
-    Logit & 79,63 & 80,79 & 59,26 & 61,59 & 90,19 & 90,10 \\
-    LDA   & 77,76 & 79,16 & 55,52 & 58,32 & 90,12 & 89,99 \\
-    CART  & 67,97 & 67,97 & 35,95 & 35,95 & 90,83 & 90,82 \\
-    SVM   & 76,81 & 77,65 & 53,62 & 55,30 & 92,44 & 92,22 \\
+    Logit & 79,63 & 80,79 & +1,16 & 79,64 & 81,40 & +1,76 \\
+    LDA   & 77,76 & 79,16 & +1,40 & 77,83 & 80,02 & +2,19 \\
+    CART  & 67,97 & 67,97 & 0     & 72,71 & 72,71 & 0 \\
+    SVM   & 76,81 & 77,65 & +0,84 & 77,13 & 76,45 & $-$0,68 \\
     \bottomrule
   \end{tabular}
+
+  \vspace{0.6em}
+  \raggedright\small
+  ``Rede'': os índices mais grau, força e comunidade de cada empresa na MST.
+  \vfill
+  {\footnotesize\textcolor{gray}{No CART, a poda do \texttt{rpart} não tem equivalente exato em Python; por isso a
+    AUC difere. Na Tabela~2 publicada, as colunas de KS e Gini estão trocadas no CART e na SVM.}}
 \end{frame}
 
-\begin{frame}{O que os resultados mostram}
+\begin{frame}{O que a replicação mostra}
   \begin{itemize}
-    \item Ganho de cerca de 1 ponto de AUC em Logit, LDA e SVM
-    \item CART não muda
-    \item Acurácia praticamente igual nos dois cenários
+    \item \textbf{Logit e LDA:} o modelo básico bate com o artigo (diferença menor que 0,1 ponto) e o ganho com a
+      rede \alert{se reproduz}, de 1,8 a 2,2 pontos de AUC
+    \item \textbf{CART:} a árvore escolhida não usa as variáveis de rede, como no artigo
+    \item \textbf{SVM:} \alert{não há ganho}. No código dos autores, o resultado da SVM vem de uma única divisão
+      treino/teste
+    \item \textbf{Variação:} a AUC muda de 5 a 6 pontos entre as divisões, enquanto o ganho é de 1 a 2 pontos.
+      O artigo compara só as médias
   \end{itemize}
+  \vspace{0.6em}
+  Pergunta que fica: \alert{o ganho é real ou é variação de amostra?} Respondemos na contribuição.
 \end{frame}

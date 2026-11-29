@@ -194,29 +194,6 @@
   Para quando $Q$ não aumenta mais (Blondel et al., 2008).
 \end{frame}
 
-\begin{frame}{Passo 3: Louvain e o SBM das aulas}
-  Nas aulas 11 e 12, as comunidades vinham do SBM e do agrupamento espectral. O Louvain é diferente:
-  \begin{itemize}
-    \item Não há modelo probabilístico: é uma heurística
-    \item $K$ não é fixado, sai do algoritmo
-    \item Aceita pesos (os métodos espectrais vistos são para redes sem pesos)
-    \item Os rótulos $z_i$ são só nomes, e o resultado depende da ordem de visita (fixamos a semente)
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Passo 3: qual peso usar no Louvain}
-  \begin{itemize}
-    \item A modularidade tenta manter juntas as pontas das arestas de \alert{maior peso}
-    \item Com peso igual à distância, ela premia juntar as empresas \alert{mais diferentes}
-  \end{itemize}
-  \centering
-  \includegraphics[width=0.92\textwidth]{figuras/slides-modularidade}
-
-  \raggedright
-  Mesma divisão, $\{A, C\}$ (azul) e $\{B, D\}$ (vermelho): $Q$ negativo com distância e positivo com
-  similaridade. Por isso, na nossa versão, o Louvain usa a similaridade $1/D_{ij}$.
-\end{frame}
-
 \begin{frame}{Do grafo para o modelo de crédito}
   Cada empresa ganha três covariáveis novas, calculadas na MST:
   \vspace{0.5em}
@@ -236,7 +213,8 @@
   \begin{itemize}
     \item \textbf{Modelo básico:} só os índices de balanço
     \item \textbf{Modelo com rede:} índices, grau, força e comunidade
-    \item A comunidade é um rótulo: entra como variáveis indicadoras, uma por grupo
+    \item A comunidade é um rótulo (1, 2, 3, \dots). No código dos autores ela entra como número, o que
+      discutimos na análise crítica
   \end{itemize}
   \vspace{0.3em}
   Logit, LDA, CART e SVM são comparados nos dois cenários (Tabela~2).
