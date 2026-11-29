@@ -2,7 +2,7 @@
 % Parte feita por todos nós: análise crítica, contribuição e fechamento.
 % Números: results/tabelas/02_*.csv e 03_*.csv (notebooks src/02_contribuicao.ipynb e src/03_sbm.ipynb).
 
-\section{Análise crítica}
+\section{Contribuição}
 
 \begin{frame}{Erros no texto do artigo}
   \begin{itemize}
@@ -29,8 +29,6 @@
     \item \alert{Nenhum teste de significância} para o ganho de AUC
   \end{itemize}
 \end{frame}
-
-\section{Nossa contribuição}
 
 \begin{frame}{Três perguntas que o artigo deixa em aberto}
   \begin{enumerate}
@@ -65,7 +63,8 @@
 \end{frame}
 
 \begin{frame}{1. O agrupamento é real? Teste de permutação}
-  Mantemos a árvore e \textbf{embaralhamos} quem está em default, 5.000 vezes: é o que o acaso produziria.
+  \textbf{Pergunta:} as empresas em default estão agrupadas na árvore, ou é o que o acaso produziria?
+  Mantemos a árvore e \textbf{embaralhamos quem está em default}, 5.000 vezes, para ver o que o acaso gera.
   \vspace{0.3em}
 
   \centering
@@ -73,10 +72,25 @@
 
   \raggedright\small
   \begin{itemize}
-    \item \textbf{(a)} 174 ligações entre duas empresas em default, contra 55 ao acaso ($p < 0{,}001$). Vizinhas de
-      empresas em default estão em default 36,8\% das vezes; de ativas, 7,4\%
-    \item \textbf{(b)} As folhas têm mais default (12,5\% contra 10,1\%, $p = 0{,}009$), mas o efeito é pequeno
+    \item \textbf{(a) O agrupamento existe.} Há 174 ligações entre duas empresas em default, contra uma média de 55.
+    \item \textbf{(b) A posição na árvore importa pouco.} As folhas têm mais default (12,5\% contra 10,1\%,
+      $p = 0{,}009$): o efeito é detectável, mas pequeno
   \end{itemize}
+\end{frame}
+
+\begin{frame}{Interpretação}
+      \textbf{O que o teste permite afirmar}
+      \begin{itemize}
+        \item O default \textbf{não está espalhado ao acaso}: ele se concentra em vizinhanças da árvore
+        \item Estar perto de uma empresa em default se associa a risco \textbf{cerca de 5 vezes maior}
+          (36,8\% contra 7,4\%). Isso é a proporção de vizinhas em default
+        \item A rede \textbf{carrega informação} sobre o default, o que justifica usá-la no modelo de crédito
+      \end{itemize}
+
+  \vspace{0.8em}
+  \begin{block}{Em uma frase}
+    O agrupamento do default na árvore é real e forte entre vizinhas; a posição nas folhas importa, mas pouco.
+  \end{block}
 \end{frame}
 
 \begin{frame}{2. O ganho é real? Validação cruzada repetida}
@@ -112,9 +126,8 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{3. E o SBM da disciplina?}
-  O SBM não substitui a MST (precisa de uma rede pronta): ele entra \alert{no lugar do Louvain}, para achar as
-  comunidades. Usamos o agrupamento espectral da aula~12.
+\begin{frame}{3. SBM}
+  Usamos o agrupamento espectral da aula~12.
   \vspace{0.3em}
 
   \centering
@@ -128,7 +141,25 @@
   \end{itemize}
 \end{frame}
 
-\section{Considerações finais}
+\begin{frame}{Comunidades do Louvain e do SBM na MST}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \centering
+      \includegraphics[height=0.80\textheight]{figuras/flores.png}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \textbf{Mesma cor = mesma comunidade} nos painéis (a) e (b), após alinhar os rótulos do SBM aos do Louvain
+      \vspace{0.6em}
+      \begin{itemize}
+        \item As divisões são \textbf{muito parecidas}: 73\% das empresas ficam na mesma comunidade
+          (NMI de 0,90)
+        \item As diferenças (c) se concentram nas \textbf{fronteiras entre galhos}, onde as comunidades se
+          dividem ou se juntam de outro jeito
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
 
 \begin{frame}{O que concluímos}
   \textbf{O que se sustenta}
@@ -148,6 +179,8 @@
     \item O SBM empata com o Louvain: a escolha dos autores se justifica
   \end{itemize}
 \end{frame}
+
+\appendix
 
 \begin{frame}{Referências}
   \footnotesize

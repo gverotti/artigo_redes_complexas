@@ -3,7 +3,7 @@
 % Notação das notas de aula da disciplina: n, D_ij, d_i (grau), s_i (força), W, A, z_i.
 % Figuras geradas por src/figuras_releitura.py (results/figuras/slides-*).
 
-\section{Da tabela de empresas à rede}
+\section{Criação da rede complexa}
 
 \begin{frame}{O problema: empresas que não se relacionam}
   \begin{itemize}
@@ -112,7 +112,7 @@
   \end{columns}
 \end{frame}
 
-\section{Medidas por empresa}
+\section{Métricas de rede}
 
 \begin{frame}{Passo 3: grau e força}
   Matriz de pesos $W$: $W_{ij} = D_{ij}$ se $\{i, j\} \in E_{\mathrm{MST}}$ e $0$ caso contrário;
@@ -192,30 +192,4 @@
     \item Quando ninguém mais muda, cada comunidade vira um vértice só, e voltamos ao passo 2
   \end{enumerate}
   Para quando $Q$ não aumenta mais (Blondel et al., 2008).
-\end{frame}
-
-\begin{frame}{Do grafo para o modelo de crédito}
-  Cada empresa ganha três covariáveis novas, calculadas na MST:
-  \vspace{0.5em}
-  \begin{center}
-    \small
-    \begin{tabular}{lcccccc}
-      \toprule
-      Empresa & Índices de balanço & Grau $d_i$ & Força $s_i$ & Comunidade $z_i$ & Default \\
-      \midrule
-      A & $x_{A1}, \dots, x_{AT}$ & 2 & 1,23 & 1 & ? \\
-      B & $x_{B1}, \dots, x_{BT}$ & 2 & 0,91 & 2 & ? \\
-      C & $x_{C1}, \dots, x_{CT}$ & 1 & 0,40 & 1 & ? \\
-      D & $x_{D1}, \dots, x_{DT}$ & 1 & 0,08 & 2 & ? \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{itemize}
-    \item \textbf{Modelo básico:} só os índices de balanço
-    \item \textbf{Modelo com rede:} índices, grau, força e comunidade
-    \item A comunidade é um rótulo (1, 2, 3, \dots). No código dos autores ela entra como número, o que
-      discutimos na análise crítica
-  \end{itemize}
-  \vspace{0.3em}
-  Logit, LDA, CART e SVM são comparados nos dois cenários (Tabela~2).
 \end{frame}

@@ -1,7 +1,7 @@
 metodo,grupos,maior_grupo_pct,conexas_pct,Q,NMI_louvain,V_default,V_acaso
 Louvain,91,2.237,100.0,0.967,1.0,0.484,0.141
-SP (como na aula),91,85.955,14.286,0.089,0.198,0.205,0.142
-SP Laplaciano (como na aula),91,14.444,0.0,0.002,0.746,0.463,0.141
+SP (como na aula),91,85.755,13.187,0.091,0.203,0.222,0.142
+SP Laplaciano (como na aula),91,12.251,0.0,0.095,0.764,0.463,0.141
 SSP (como na aula),91,2.348,0.0,-0.013,0.794,0.475,0.142
 SP (só positivos),91,74.391,93.407,0.355,0.343,0.296,0.142
 SP Laplaciano (só positivos),91,10.191,91.209,0.896,0.85,0.48,0.142
