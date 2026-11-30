@@ -1,41 +1,156 @@
-\documentclass[10pt]{beamer}
- 
+\documentclass[aspectratio=1610,10pt]{beamer}
+
+% ---------- Idioma, fontes e pacotes ----------
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[brazilian]{babel}
-\usepackage{lmodern}
+\usepackage[sfdefault,lining,tabular]{FiraSans}
+\usepackage[scale=0.86]{FiraMono}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{fontawesome5}
 \graphicspath{{figuras/}{../results/}}
- 
-% Visual
-\usetheme{Madrid}
-\usecolortheme{default}
-\useoutertheme{miniframes}
-\definecolor{azul}{HTML}{1D4E89}
-\definecolor{vermelho}{HTML}{B03A2E}
-\setbeamercolor{structure}{fg=azul}
-\setbeamercolor{alerted text}{fg=vermelho}
+
+% ---------- Cores ----------
+\definecolor{petroleo}{HTML}{0F4C5C}
+\definecolor{laranja}{HTML}{E36414}
+\definecolor{cinza}{HTML}{5C6770}
+\definecolor{cinzaclaro}{HTML}{EEF1F3}
+\definecolor{texto}{HTML}{22313A}
+\definecolor{verde}{HTML}{2A9D8F}
+% Nomes antigos, usados nos arquivos das seções
+\colorlet{azul}{petroleo}
+\colorlet{vermelho}{laranja}
+
+% ---------- Tema ----------
+\usetheme{default}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize items}[circle]
- 
-\title[Network Based Scoring Models]{Network Based Scoring Models to Improve\\Credit Risk Management in P2P Lending}
+\setbeamersize{text margin left=1.0cm, text margin right=1.0cm}
+
+\setbeamercolor{normal text}{fg=texto, bg=white}
+\setbeamercolor{frametitle}{fg=petroleo}
+\setbeamercolor{structure}{fg=petroleo}
+\setbeamercolor{alerted text}{fg=laranja}
+\setbeamercolor{itemize item}{fg=laranja}
+\setbeamercolor{itemize subitem}{fg=cinza}
+\setbeamercolor{enumerate item}{fg=laranja}
+\setbeamercolor{block title}{fg=white, bg=petroleo}
+\setbeamercolor{block body}{fg=texto, bg=cinzaclaro}
+\setbeamertemplate{blocks}[rounded]
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\small$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{\scriptsize$\bullet$}}
+\setbeamertemplate{enumerate item}{\textbf{\insertenumlabel.}}
+
+% Título do slide, com a barra laranja
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.2cm}%
+  \begin{minipage}{\textwidth}
+    {\color{laranja}\rule[-0.12cm]{3pt}{0.62cm}}\hspace{0.28cm}%
+    \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle
+  \end{minipage}\vspace{0.05cm}%
+}
+
+% Rodapé discreto com barra de progresso
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{%
+    \hspace{1.0cm}{\color{cinza}\scriptsize Tópicos em Redes Complexas \,\textbullet\, Network Based Scoring Models}%
+    \hfill{\color{cinza}\scriptsize\insertframenumber}\hspace{1.0cm}}%
+  \par\vspace{0.15cm}
+  \begin{tikzpicture}
+    \pgfmathsetmacro{\progresso}{\insertframenumber/\inserttotalframenumber}
+    \fill[cinzaclaro] (0,0) rectangle (\paperwidth,2.2pt);
+    \fill[laranja] (0,0) rectangle ({\progresso*\paperwidth},2.2pt);
+  \end{tikzpicture}%
+}
+
+% Slide de abertura de cada seção
+\AtBeginSection[]{%
+  {\setbeamercolor{background canvas}{bg=petroleo}
+   \setbeamertemplate{footline}{}
+   \begin{frame}[noframenumbering]
+     \vfill
+     {\color{laranja}\fontsize{14}{16}\selectfont\bfseries 0\thesection}\\[0.25cm]
+     {\color{white}\fontsize{30}{34}\selectfont\bfseries \insertsectionhead}
+     \vfill
+   \end{frame}}
+}
+
+% Roteiro numerado (01, 02, ...), com as subseções abaixo de cada seção
+\setbeamertemplate{section in toc}{%
+  \vspace{0.25cm}{\color{laranja}\bfseries 0\inserttocsectionnumber}\quad\inserttocsection\par}
+\setbeamertemplate{subsection in toc}{%
+  \hspace{0.75cm}{\color{cinza}\small\inserttocsubsection}\par}
+
+% ---------- Atalhos que podem ser usados nos arquivos das seções ----------
+\newcommand{\hl}[1]{\textcolor{laranja}{\textbf{#1}}}           % destaque laranja
+\newcommand{\pt}[1]{\textcolor{petroleo}{\textbf{#1}}}           % destaque azul
+\newcommand{\nota}[1]{\vfill{\raggedright\color{cinza}\scriptsize #1\par}} % observação no pé do slide
+\newcommand{\linhadestaque}{\rowcolor{laranja!12}}               % linha destacada na tabela
+\newcommand{\numero}[2]{%                                        % número grande + legenda
+  {\color{laranja}\fontsize{38}{42}\selectfont\bfseries #1}\\[0.1cm]
+  {\color{cinza}\small #2}}
+\newcommand{\cartao}[3]{%                                        % ícone, número e legenda
+  \begin{minipage}[t]{0.23\textwidth}\centering
+    {\color{petroleo}\Large #1}\\[0.25cm]
+    {\color{petroleo}\fontsize{24}{28}\selectfont\bfseries #2}\\[0.12cm]
+    {\color{cinza}\footnotesize #3}
+  \end{minipage}}
+
+% ---------- Capa ----------
+\title{Network Based Scoring Models to Improve Credit Risk Management in P2P Lending}
 \subtitle{Giudici, Hadji-Misheva \& Spelta (2019)}
+\newcommand{\disciplina}{Tópicos em Redes Complexas \,\textbullet\, UFSCar}
 \author[Giovani et al.]{Giovani \and Gustavo Franco \and Lucas Battisti \and Lucas Marin}
-\institute[UFSCar]{Tópicos em Redes Complexas -- UFSCar}
+\institute[UFSCar]{Tópicos em Redes Complexas \,\textbullet\, UFSCar}
 \date{Dezembro de 2026}
- 
+
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[petroleo] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+    \fill[laranja]  ([xshift=0.45cm]current page.north west) rectangle ([xshift=0.6cm]current page.south west);
+  \end{tikzpicture}
+  \vspace{0.3cm}
+  {\color{laranja}\small\bfseries\MakeUppercase{\disciplina}}\\[0.4cm]
+  {\color{petroleo}\fontsize{24}{28}\selectfont\bfseries\inserttitle}\\[0.25cm]
+  {\color{cinza}\Large\insertsubtitle}\\[0.7cm]
+  {\color{laranja}\rule{2.2cm}{1.5pt}}\\[0.4cm]
+  \begin{minipage}[t]{0.4\textwidth}
+    \small\color{texto}
+    Giovani\\[0.1cm]Gustavo Franco
+  \end{minipage}%
+  \begin{minipage}[t]{0.4\textwidth}
+    \small\color{texto}
+    Lucas Battisti\\[0.1cm]Lucas Marin
+  \end{minipage}\\[0.6cm]
+  {\color{cinza}\footnotesize\insertdate}
+}
+
 \begin{document}
- 
-\begin{frame}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]
   \titlepage
-\end{frame}
- 
+\end{frame}}
+
 \begin{frame}{Roteiro}
-  \tableofcontents
+  \vspace{0.3cm}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \large
+      \tableofcontents[sections={1-3}]
+    \column{0.5\textwidth}
+      \large
+      \tableofcontents[sections={4-6}]
+  \end{columns}
 \end{frame}
- 
+
 % Cada integrante edita apenas o próprio arquivo em secoes/.
 % O arquivo grupo.tex é editado em conjunto, combinando antes no grupo.
 \input{secoes/lucas-marin}
@@ -43,6 +158,17 @@
 \input{secoes/lucas-battisti}
 \input{secoes/gustavo-franco}
 \input{secoes/grupo}
- 
+
+% ---------- Encerramento ----------
+{\setbeamercolor{background canvas}{bg=petroleo}
+ \setbeamertemplate{footline}{}
+ \begin{frame}[noframenumbering]
+   \vfill
+   {\color{laranja}\fontsize{14}{16}\selectfont\bfseries Tópicos em Redes Complexas \,\textbullet\, UFSCar}\\[0.3cm]
+   {\color{white}\fontsize{34}{38}\selectfont\bfseries Obrigado!}\\[0.3cm]
+   {\color{white}\Large Perguntas?}\\[1cm]
+   {\color{white!75!petroleo}\small Giovani\quad\textbullet\quad Gustavo Franco\quad\textbullet\quad Lucas Battisti\quad\textbullet\quad Lucas Marin}
+   \vfill
+ \end{frame}}
+
 \end{document}
- 
