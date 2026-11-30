@@ -1,94 +1,344 @@
 % !TEX root = ../main.tex
-% Lucas Marin: seções 1, 2.1 e 2.2 do artigo (contexto, dados, modelos e métricas)
+% Lucas Marin: seções 1, 2, 2.1 e 2.2 do artigo (introdução, dados, modelos e avaliação)
+% O asterisco marca o que está escrito errado no artigo; a nota explica.
 
-\section{Contexto e dados}
+\providecommand{\notaerro}[1]{%
+  \vfill
+  \rule{0.3\linewidth}{0.4pt}\par
+  {\scriptsize #1\par}}
 
-\begin{frame}{Empréstimos P2P e risco de crédito}
+% =====================================================
+% SEÇÃO 1: INTRODUÇÃO
+% =====================================================
+\section{Introdução}
+
+\begin{frame}{Contexto: FinTech e empréstimo P2P}
+\begin{itemize}
+  \item Nas últimas duas décadas a intermediação financeira mudou bastante, puxada pela tecnologia. A FinTech é uma das maiores mudanças.
+  \item No \textit{peer-to-peer lending} (P2P), pessoas físicas emprestam direto para outras pessoas ou para PMEs.
   \begin{itemize}
-    \item \textbf{P2P lending:} plataformas online em que investidores emprestam diretamente para tomadores, sem
-      um banco no meio. No artigo, os tomadores são pequenas e médias empresas (PMEs)
-    \item Vantagens: custo menor e mais agilidade
-    \item Risco: \alert{quem perde quando a empresa não paga é o investidor}
+    \item Empréstimos pequenos e, na maioria das vezes, sem garantia.
+    \item A plataforma online substitui o intermediário tradicional: custa menos, é mais simples para o cliente e mais transparente.
   \end{itemize}
-  \vspace{0.6em}
-  A plataforma precisa de um bom \textbf{credit scoring}: um modelo que estime a probabilidade de cada empresa
-  entrar em \alert{default} (não pagar).
+  \item Por que o P2P cresceu tanto?
+  \begin{itemize}
+    \item \textbf{Custo:} a plataforma não cumpre requisito de capital nem paga seguro de depósito. O tomador paga juros menores e o credor ganha mais.
+    \item \textbf{Tecnologia:} além de informação \textit{hard}, usa informação \textit{soft}, como atividade em redes sociais.
+    \item \textbf{Regulação:} a PSD2 (2018) enfraquece o monopólio dos bancos sobre os dados de conta e de pagamento dos clientes.
+  \end{itemize}
+\end{itemize}
 \end{frame}
 
-\begin{frame}{A ideia do artigo}
+\begin{frame}{O outro lado: os riscos do P2P}
+\begin{itemize}
+  \item As plataformas costumam medir mal o risco de crédito.
   \begin{itemize}
-    \item O scoring tradicional olha cada empresa \alert{isoladamente}: os índices do balanço dela entram num
-      modelo de classificação
-    \item Proposta de Giudici, Hadji-Misheva e Spelta (2019): usar também a \alert{posição da empresa em relação às
-      outras}
-    \item Intuição: empresas com balanços parecidos devem ter riscos parecidos
+    \item Eliminam menos a assimetria de informação que os bancos, porque não veem o histórico de transações dos tomadores.
+    \item Resultado: mais chance de acumular dívida ruim.
   \end{itemize}
-  \vspace{0.6em}
-  Problema: as empresas \textbf{não se relacionam} entre si. Não existe uma rede real ligando uma PME a outra.
-  A solução do artigo é \alert{construir} uma rede de semelhança a partir dos balanços.
+  \item Esquema \textit{many-to-many}: cada credor escolhe para quem emprestar e quanto. Isso cria uma interdependência forte entre tomadores e credores, que pode gerar contágio e risco sistêmico.
+  \item O empréstimo não fica no balanço da plataforma, então o risco é todo do credor.
+  \begin{itemize}
+    \item O banco equilibra risco e retorno, dentro da regulação.
+    \item A plataforma maximiza o próprio retorno e não cuida do risco.
+  \end{itemize}
+  \item Com incentivos desalinhados, a plataforma pode não separar direito as classes de risco, e isso afeta a estabilidade do sistema.
+\end{itemize}
 \end{frame}
+
+\begin{frame}{A proposta do artigo}
+\begin{itemize}
+  \item Ideia central: usar a \textbf{informação topológica de redes de similaridade} entre as empresas para melhorar a previsão dos modelos de \textit{credit scoring}.
+  \item Os padrões de similaridade saem de uma matriz de distâncias entre as características das empresas (Mantegna e Stanley, 1999).
+  \item A topologia é resumida por \textbf{medidas de centralidade} e \textbf{detecção de comunidades} (Newman, 2018).
+  \item Os autores dizem que essas variáveis melhoram a previsão e ajudam a separar empresas em default das saudáveis.
+  \item Onde o trabalho se encaixa:
+  \begin{itemize}
+    \item Acurácia de scoring em P2P (Serrano-Cinca et al., 2016): o artigo acrescenta as interconexões entre os agentes.
+    \item Redes em fluxos financeiros (Allen e Gale, 2000; Leitner, 2005; Giudici e Spelta, 2016): o artigo leva isso para o P2P e liga redes, que muitas vezes são só descritivas, a modelos estatísticos e de \textit{machine learning} preditivos.
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+% =====================================================
+% SEÇÃO 2: DADOS E METODOLOGIA
+% =====================================================
+\section{Dados e metodologia}
 
 \begin{frame}{Dados}
+\begin{itemize}
+  \item Fonte: uma ECAI (\textit{External Credit Assessment Institution}) europeia, especializada em scoring para plataformas P2P de crédito comercial a PMEs.
+  \item \textbf{4514 PMEs italianas}, que são o público-alvo das plataformas P2P.
+  \item Variáveis: indicadores financeiros calculados a partir do balanço patrimonial e da demonstração de resultado. As fórmulas estão no Apêndice A.
+  \item Não há dados faltantes, e \textbf{11\%} das empresas estão em default.
+  \item Valores extremos:
   \begin{itemize}
-    \item \textbf{4.514 PMEs italianas}, com dados da agência de rating modeFinance
-    \item \textbf{19 índices financeiros} de balanço: liquidez, endividamento, rentabilidade, prazos de pagamento e
-      recebimento, faturamento
-    \item \textbf{Resposta:} default (1) ou ativa (0); \alert{498 empresas em default (11\%)}
-    \item O Supplementary Material traz a base e o \textbf{código em R} dos autores, que usamos na replicação
+    \item A maioria das variáveis tem valores muito acima ou muito abaixo da média, o que é comum em startups e PMEs.
+    \item Os autores não removem nem substituem esses valores. Os métodos de tratamento exigem hipóteses fortes, e os outliers podem dizer algo sobre as empresas.
   \end{itemize}
+  \item Dados e código estão no material suplementar.
+\end{itemize}
 \end{frame}
 
 \begin{frame}{Índices financeiros}
-  Cada empresa é descrita por $T$ índices de balanço e DRE (Tabela~1 e Apêndice~A do artigo):
-  \vspace{0.4em}
-  \small
+  Índices de balanço e DRE de cada empresa (Tabela~1 e Apêndice~A do artigo):
+  \vspace{0.2em}
+  \footnotesize
   \begin{center}
-    \begin{tabular}{@{}p{0.22\textwidth}p{0.70\textwidth}@{}}
+    \begin{tabular}{@{}p{0.2\textwidth}p{0.76\textwidth}@{}}
       \toprule
       Grupo & Índices (código no artigo) \\
       \midrule
-      Endividamento & (Ativo $-$ PL)/PL (001); (dívida LP + empréstimos)/PL (002); Ativo/Passivo (003) \\
-      Liquidez & Ativo circulante/Passivo circulante (004); (Ativo circulante $-$ estoques)/Passivo circulante (005) \\
-      Cobertura de juros & EBIT/juros (008); EBITDA/juros (027); juros/(lucro antes de impostos + juros) (019);
+      Endividamento & (Ativo $-$ PL)/PL (001); (dívida LP + empréstimos)/PL (002); Ativo/Passivo (003);
         (PL + passivo não circulante)/ativo fixo (006) \\
+      Liquidez & Ativo circulante/Passivo circulante (004); (Ativo circulante $-$ estoques)/Passivo circulante (005) \\
+      Cobertura de juros & EBIT/juros (008); EBITDA/juros (027); juros/(lucro antes de impostos + juros) (019) \\
       Rentabilidade & (lucro antes de impostos + juros)/Ativo (011); lucro líquido/PL (012);
         EBITDA/receita (029); EBITDA/vendas (030) \\
-      Eficiência & Receita/Ativo (017); Vendas/Ativo (018); DIO, DPO, DSO; faturamento (\textit{turnover}) \\
+      Eficiência e prazos & Receita/Ativo (017); Vendas/Ativo (018); estoques (DIO), fornecedores (DPO) e
+        clientes (DSO) sobre a receita\textsuperscript{**} \\
+      Porte & Faturamento (\textit{turnover})\textsuperscript{*} \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \vfill
-  {\footnotesize\textcolor{gray}{A Tabela~1 traz 19 variáveis; o Apêndice~A lista outras (ratio013, restrições 036 a 040, NACE), e o artigo
-    não diz se entram nos modelos. DIO, DPO e DSO são definidos como razões, mas os valores (ordem de 100) parecem dias.}}
+
+\notaerro{%
+\textsuperscript{*}O Apêndice~A não traz a fórmula do \textit{turnover} e lista outras variáveis (ratio013, restrições
+036 a 040, setor NACE) que não estão na Tabela~1. O artigo não diz quais entram nos modelos.\\
+\textsuperscript{**}Definidos como razões no Apêndice~A, mas os valores da Tabela~1 (ordem de 100) parecem dias.}
 \end{frame}
 
+\begin{frame}{Estatísticas descritivas (Tabela 1\textsuperscript{*})}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.84}
+\begin{tabular}{lrrrrrr}
+\toprule
+Variável & Média & D.P. & Mín. & Máx. & Ativas & Default \\
+\midrule
+ratio001 & 8.885 & 19.155 & $-64.430$ & 206.550 & 8.85 & 9.15 \\
+ratio002 & 1.264 & 3.333 & $-10$ & 33 & 1.25 & 1.35 \\
+ratio003 & 1.444 & 0.761 & 0.170 & 8.270 & 1.49 & 1.09 \\
+ratio004 & 1.536 & 1.201 & 0.010 & 13.710 & 1.6 & 1.04 \\
+ratio005 & 1.190 & 1.024 & 0.000 & 10.880 & 1.24 & 0.76 \\
+ratio006 & 7.726 & 23.277 & $-33.140$ & 297.020 & 7.93 & 6.09 \\
+ratio008 & 23.068 & 70.271 & $-285.860$ & 566.960 & 26.22 & $-2.33$ \\
+ratio011 & 0.028 & 0.147 & $-1$ & 0\textsuperscript{**} & 0.05 & $-0.13$ \\
+ratio012 & $-0.069$ & 0.790 & $-8.540$ & 1.080 & 0.01 & $-0.69$ \\
+ratio017 & 1.372 & 1.068 & 0.010 & 8.420 & 1.38 & 1.30 \\
+ratio018 & 1.335 & 1.064 & 0.010 & 8.420 & 1.34 & 1.29 \\
+ratio019 & 0.194 & 0.498 & $-3.320$ & 3.950 & 0.21 & 0.05 \\
+ratio027 & 36.513 & 92.893 & $-191.630$ & 747.010 & 40.18 & 6.96 \\
+ratio029 & 0.062 & 0.196 & $-2$ & 1 & 0.08 & $-0.12$ \\
+ratio030 & 0.068 & 0.216 & $-2$ & 1 & 0.09 & $-0.12$ \\
+DIO & 105.228 & 355.807 & 0 & 5.569\textsuperscript{**} & 100.61 & 142.47 \\
+DPO & 75.934 & 111.651 & 0 & 1.467\textsuperscript{**} & 67.35 & 145.18 \\
+DSO & 95.732 & 128.370 & 0 & 1.465\textsuperscript{**} & 91.07 & 133.32 \\
+turnover & 3,344.479 & 7,580.559 & 6 & 76.403\textsuperscript{**} & 3,542.27 & 1,749.41 \\
+\bottomrule
+\end{tabular}
 
-\begin{frame}{Modelos de classificação}
-  \textbf{Regressão logística} (Logit), com $p_n$ a probabilidade de default da empresa $n$:
+\notaerro{%
+\textsuperscript{*}No texto, o artigo chama esta tabela de ``Table 2''. Valores como publicados (ponto decimal).\\
+\textsuperscript{**}Como no artigo: o máximo aparece menor que a média.}
+\end{frame}
+
+% =====================================================
+% SEÇÃO 2.1: MODELOS DE RISCO DE CRÉDITO
+% =====================================================
+\subsection{Modelos de risco de crédito}
+
+\begin{frame}{Modelos de risco de crédito}
+\begin{itemize}
+  \item Servem para modelar e prever o default de cada empresa. Em geral usam regressão ou \textit{machine learning}.
+  \item Notação:
+  \begin{itemize}
+    \item $N$ empresas, cada uma observada em $T$ variáveis (indicadores de balanço).
+    \item Para cada empresa $n$:
+    \[
+      \gamma_n =
+      \begin{cases}
+        1, & \text{se a empresa deu default},\\
+        0, & \text{caso contrário.}
+      \end{cases}
+    \]
+  \end{itemize}
+  \item O modelo relaciona as variáveis explicativas com a resposta $\gamma$.
+  \item Os autores usam quatro modelos (Anderson, 2007):
+  \begin{itemize}
+    \item regressão logística;
+    \item análise discriminante linear (LDA);
+    \item árvores de classificação e regressão (CART);
+    \item máquina de vetores de suporte (SVM).
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Regressão logística}
+\begin{itemize}
+  \item Um dos métodos mais usados em \textit{credit scoring}.
+  \item Classifica as empresas em dois grupos: default ou ativa.
+\end{itemize}
+\begin{equation}
+  \ln\!\left(\frac{p_n}{1-p_n}\right) = \alpha + \sum_{t=1}^{T} \beta_t\, x_{nt}
+  \tag{1}
+\end{equation}
+\begin{itemize}
+  \item $p_n$: probabilidade de default da empresa $n$.
+  \item $\mathbf{x}_i = (x_{i,1}, \dots, x_{i,T})$\textsuperscript{*}: vetor com as $T$ variáveis do tomador.
+  \item $\alpha$: intercepto; \ $\beta_t$: coeficiente da $t$-ésima variável.
+  \item Daí sai a probabilidade de default:
+\end{itemize}
+\begin{equation}
+  p_n = \left(1 + \exp\!\Big(\alpha + \sum_{t=1}^{T} \beta_t\, x_{nt}\Big)\right)^{-1}
+  \quad^{**}
+  \tag{2}
+\end{equation}
+
+\notaerro{%
+\textsuperscript{*}O artigo define o vetor com o índice $i$, mas usa $n$ nas equações. \quad
+\textsuperscript{**}Como escrito no artigo. Isolando $p_n$ em (1), o expoente fica negativo:
+$p_n = \big(1 + \exp\{-(\alpha + \sum_t \beta_t x_{nt})\}\big)^{-1}$.}
+\end{frame}
+
+\begin{frame}{Análise discriminante linear (LDA) e CART}
+\textbf{LDA}
+\begin{itemize}
+  \item Supõe que cada classe gera os dados a partir de uma normal diferente:
   \[
-    \ln\frac{p_n}{1-p_n} = \alpha + \sum_{t=1}^{T} \beta_t x_{nt}
-    \qquad\Longleftrightarrow\qquad
-    p_n = \frac{1}{1 + \exp\!\big(-(\alpha + \sum_{t} \beta_t x_{nt})\big)}
+    \mathbf{x} \mid \gamma = 0 \sim N(\boldsymbol{\mu}_0, \mathbf{V}_0),
+    \qquad
+    \mathbf{x} \mid \gamma = 1 \sim N(\boldsymbol{\mu}_1, \mathbf{V}_0).
   \]
-  Outros três modelos:
-  \begin{itemize}
-    \item \textbf{LDA:} classes normais com covariância comum; regra de decisão linear
-    \item \textbf{CART:} árvore de decisão, com partições binárias sucessivas das variáveis
-    \item \textbf{SVM:} fronteira de margem máxima entre as classes (kernel radial)
-  \end{itemize}
-  \vfill
-  {\footnotesize\textcolor{gray}{A Eq.~(2) do artigo está sem o sinal negativo na exponencial.}}
+  \item As médias mudam, mas a matriz de covariância é a mesma nas duas classes.
+  \item A decisão usa a \textit{Linear Score Function}, que depende das médias de cada população e da matriz de covariância combinada (\textit{pooled}).
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{CART}
+\begin{itemize}
+  \item Liga a resposta às variáveis por uma sequência recursiva de divisões binárias simples.
+  \item O resultado é uma árvore de decisão: cada nó é dividido, ou não, em dois nós filhos.
+  \item Em cada passo, testa todas as divisões possíveis e escolhe a que mais aumenta a pureza do nó (função de impureza).
+\end{itemize}
 \end{frame}
 
-\begin{frame}{Como medimos o desempenho}
-  Cada modelo dá uma nota de risco para cada empresa. Avaliamos as notas no conjunto de teste:
-  \begin{itemize}
-    \item \textbf{Curva ROC:} taxa de verdadeiros positivos contra a de falsos positivos, variando o ponto de corte
-    \item \textbf{AUC} (área sob a curva ROC): a probabilidade de uma empresa em default receber nota maior que uma
-      ativa, sorteadas ao acaso. 50\% é chute; 100\% é perfeito
-    \item \textbf{Gini} $= 2 \cdot \text{AUC} - 1$ e \textbf{KS} $= \max(\text{TPR} - \text{FPR})$
-    \item \textbf{Acurácia:} pouco informativa aqui. Chamar todas de ativas já acerta 89\%
-  \end{itemize}
-  \vspace{0.4em}
-  Validação: 10 divisões treino/teste e média das métricas. A \alert{AUC} é a métrica principal.
+\begin{frame}{Máquina de vetores de suporte (SVM)}
+\begin{itemize}
+  \item Procura o melhor hiperplano para separar os pontos de uma classe dos pontos da outra.
+  \item Dados: $(\mathbf{x}_1, \gamma_1), \dots, (\mathbf{x}_N, \gamma_N)$, com cada $\mathbf{x}_n \in \mathbb{R}^T$ e $\gamma_n$ indicando a classe.
+  \item O SVM escolhe o \textbf{hiperplano de margem máxima}: aquele que deixa a maior distância possível até o ponto mais próximo de qualquer um dos dois grupos.
+\end{itemize}
+\begin{equation}
+  \max_{\mathbf{w} \in \mathbb{R}^T,\, b \in \mathbb{R}} \;
+  \min_{\mathbf{x} \in A \cup B}
+  \frac{\lvert \mathbf{w}'\mathbf{x}_{i+b} \rvert}{\lVert \mathbf{w} \rVert}
+  \quad^{*}
+  \tag{3}
+\end{equation}
+\begin{itemize}
+  \item $A$ e $B$ são subconjuntos disjuntos.
+  \item $\mathbf{w}\mathbf{x} - b = 0$\textsuperscript{**} representa o hiperplano.
+\end{itemize}
+
+\notaerro{%
+\textsuperscript{*}Como no artigo: o $b$ aparece dentro do índice de $\mathbf{x}$. A distância de $\mathbf{x}$ ao hiperplano é
+$\lvert \mathbf{w}'\mathbf{x} + b \rvert / \lVert \mathbf{w} \rVert$. \quad
+\textsuperscript{**}O sinal de $b$ é o oposto do usado em (3).}
+\end{frame}
+
+% =====================================================
+% SEÇÃO 2.2: AVALIAÇÃO DO DESEMPENHO
+% =====================================================
+\subsection{Avaliação do desempenho}
+
+\begin{frame}{Da probabilidade à classificação}
+\begin{itemize}
+  \item A referência é o indicador $\gamma \in \{0,1\}$: vale 1 se a empresa deu default.
+  \item O modelo devolve uma medida contínua $p \in [0,1]$. Para virar previsão, compara-se $p$ com um limiar $\tau \in [0,1]$:
+  \[
+    B =
+    \begin{cases}
+      1, & \text{se } p > \tau,\\
+      0, & \text{caso contrário.}
+    \end{cases}
+  \]
+  \item A comparação entre a previsão $B$ e o valor real $\gamma$ fica resumida na matriz de confusão:
+\end{itemize}
+\vspace{0.2cm}
+\centering
+\begin{tabular}{lcc}
+\toprule
+ & $\gamma = 1$ (default) & $\gamma = 0$ (ativa) \\
+\midrule
+$B = 1$ & TP (verdadeiro positivo) & FP (falso positivo) \\
+$B = 0$ & FN (falso negativo) & TN (verdadeiro negativo) \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Curva ROC, AUC e Gini}
+\begin{itemize}
+  \item A matriz de confusão mostra o desempenho de um classificador binário.
+  \item A partir dela, os autores calculam a curva ROC, a área sob a curva (AUC) e o coeficiente de Gini.
+  \item A curva ROC plota a taxa de falsos positivos contra a taxa de verdadeiros positivos\textsuperscript{*}:
+\end{itemize}
+\begin{equation}
+  \text{FPR} = \frac{FP}{FP + TN}
+  \tag{4}
+\end{equation}
+\begin{equation}
+  \text{TPR} = \frac{TP}{TP + FN}
+  \tag{5}
+\end{equation}
+\begin{itemize}
+  \item FPR: entre as empresas ativas, a fração classificada como default.
+  \item TPR: entre as empresas em default, a fração que o modelo acertou.
+\end{itemize}
+
+\notaerro{%
+\textsuperscript{*}Assim no texto. Na Figura 2 do artigo, a FPR fica no eixo horizontal e a TPR no vertical.}
+\end{frame}
+
+\begin{frame}{Acurácia e estatística KS}
+\textbf{Acurácia}
+\begin{equation}
+  \text{ACC} = \frac{TP + TN}{TP + TN + FP + FN}
+  \tag{6}
+\end{equation}
+\begin{itemize}
+  \item É a proporção de acertos (verdadeiros positivos e verdadeiros negativos) no total.
+  \item Ponto importante: escolher o limiar que separa uma classe da outra.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Estatística de Kolmogorov-Smirnov (KS)}
+\begin{itemize}
+  \item Também olha para especificidade e sensibilidade juntas: é o máximo da soma das duas quando o limiar varia\textsuperscript{*}.
+  \item Na prática, é a maior diferença entre as distribuições acumuladas das empresas ativas e das em default:
+\end{itemize}
+\[
+  KS = \max_j \left\lvert F_{\text{Active}}(x_j) - F_{\text{Defaulted}}(x_j) \right\rvert
+\]
+
+\notaerro{%
+\textsuperscript{*}Como no artigo. A diferença entre as acumuladas corresponde a sensibilidade $+$ especificidade $- 1$.}
+\end{frame}
+
+\begin{frame}{Validação: \textit{back-testing}}
+\begin{itemize}
+  \item A ideia é testar cada modelo de um jeito realista, com dados que ele não usou para ser ajustado.
+  \item Os autores usam validação por subamostragem repetida (\textit{repeated sub-sampling validation}):
+\end{itemize}
+\vspace{0.3cm}
+\begin{enumerate}
+  \item Divide os dados aleatoriamente em treino e teste.
+  \item Ajusta o modelo no treino.
+  \item Avalia no teste (AUC, KS e Gini).
+  \item Repete os passos 1 a 3 dez vezes.
+\end{enumerate}
+\vspace{0.3cm}
+\begin{itemize}
+  \item As medidas finais de cada modelo são as médias das 10 divisões.
+\end{itemize}
 \end{frame}
