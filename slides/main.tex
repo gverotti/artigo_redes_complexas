@@ -64,7 +64,7 @@
     \hfill{\color{cinza}\scriptsize\insertframenumber}\hspace{1.0cm}}%
   \par\vspace{0.15cm}
   \begin{tikzpicture}
-    \pgfmathsetmacro{\progresso}{\insertframenumber/\inserttotalframenumber}
+    \pgfmathsetmacro{\progresso}{min(1,\insertframenumber/max(1,\inserttotalframenumber))}
     \fill[cinzaclaro] (0,0) rectangle (\paperwidth,2.2pt);
     \fill[laranja] (0,0) rectangle ({\progresso*\paperwidth},2.2pt);
   \end{tikzpicture}%
