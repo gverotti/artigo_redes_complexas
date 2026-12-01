@@ -28,6 +28,34 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{O ganho segundo o artigo (Tabela 2)}
+  \centering
+  Médias das 10 divisões publicadas pelos autores (\%)
+  \vspace{0.4em}
+
+  \begin{tabular}{lccccccc}
+    \toprule
+    & \multicolumn{3}{c}{AUC} & & \multicolumn{3}{c}{Acurácia} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){6-8}
+    Modelo & Básico & Rede & Ganho & & Básico & Rede & Ganho \\
+    \midrule
+    Logit & 79,63 & 80,79 & \alert{+1,16} & & 90,19 & 90,10 & $-$0,10 \\
+    LDA   & 77,76 & 79,16 & \alert{+1,40} & & 90,12 & 89,99 & $-$0,13 \\
+    CART  & 67,97 & 67,97 & 0 & & 90,83 & 90,82 & $-$0,01 \\
+    SVM   & 76,81 & 77,65 & \alert{+0,84} & & 92,44 & 92,22 & $-$0,22 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \raggedright\small
+  \begin{itemize}
+    \item Com as variáveis de rede, a AUC sobe cerca de 1 ponto na Logit, na LDA e na SVM; no CART, não muda
+    \item O Gini é $2 \cdot \text{AUC} - 1$, então o ganho em Gini é o dobro do ganho em AUC
+    \item A acurácia praticamente não muda: com 11\% de default, ela é pouco informativa
+    \item O artigo compara só as médias, sem nenhum teste de significância
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Como replicamos o artigo}
   \begin{itemize}
     \item Partimos da base e do código em R do Supplementary Material e \alert{reimplementamos tudo em Python}
@@ -38,7 +66,6 @@
         \item a seleção stepwise por AIC escolhe as \alert{mesmas 13 variáveis} do código dos autores
         \item as 10,2 milhões de distâncias são todas diferentes: a MST é única
       \end{itemize}
-    \item Única diferença inevitável: as divisões treino/teste são sorteadas por outro gerador aleatório
   \end{itemize}
 \end{frame}
 
