@@ -118,25 +118,33 @@ salvar(fig, "slides-permutacao")
 
 
 # Contribuição 2: ganho de AUC nas 100 divisões (lido do notebook 02).
-cv = pl.read_csv(TABELAS / "02_cv_repetida.csv")
 resumo = pl.read_csv(TABELAS / "02_ganho_auc.csv")
 modelos = ["Logit", "LDA", "CART", "SVM"]
-fig, ax = plt.subplots(figsize=(5.8, 2.5))
-rng_j = np.random.default_rng(SEED)
+# Gráfico de floresta: um modelo por linha; círculo = ganho médio; barra = IC 95% corrigido.
+fig, ax = plt.subplots(figsize=(5.8, 2.1))
 for i, m in enumerate(modelos):
-    ganhos = cv.filter(pl.col("modelo") == m)["ganho"].to_numpy()
+    y = len(modelos) - 1 - i
     r = resumo.filter(pl.col("modelo") == m).row(0, named=True)
-    ax.scatter(i + rng_j.uniform(-0.17, 0.17, len(ganhos)), ganhos, s=4, color=CINZA, alpha=0.7, lw=0, zorder=2)
-    ax.plot([i + 0.27] * 2, [r["IC_corrigido_inf"], r["IC_corrigido_sup"]], color=VERMELHO, lw=3,
-            solid_capstyle="round", zorder=3)
-    ax.plot([i - 0.2, i + 0.3], [r["ganho_medio"]] * 2, color="black", lw=1.4, zorder=4)
-    ax.text(i + 0.34, r["ganho_medio"], virgula(r["ganho_medio"], 2), va="center", fontsize=8)
-ax.axhline(0, color="black", lw=0.7, ls="--", zorder=1)
-ax.set_xticks(range(4), modelos)
-ax.set_ylim(-9, 7)
-ax.yaxis.set_major_locator(MultipleLocator(2))
-ax.set_ylabel("Ganho de AUC (pontos)")
-ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: virgula(v, 0)))
+    real = r["IC_corrigido_inf"] > 0
+    cor = AZUL if real else CINZA
+    ax.plot([r["IC_corrigido_inf"], r["IC_corrigido_sup"]], [y, y], color=cor, lw=5, solid_capstyle="round",
+            zorder=3)
+    ax.plot(r["ganho_medio"], y, "o", color="white", mec=cor, mew=2, ms=7, zorder=4)
+    texto = (f"{'+' if r['ganho_medio'] > 0 else ''}{virgula(r['ganho_medio'], 2)}  "
+             f"[{virgula(r['IC_corrigido_inf'], 2)}; {virgula(r['IC_corrigido_sup'], 2)}]")
+    ax.text(4.3, y + 0.12, texto, va="center", fontsize=8, color=TINTA)
+    ax.text(4.3, y - 0.22, "ganho real" if real else "sem ganho", va="center", fontsize=7.5,
+            color=AZUL if real else CINZA, fontweight="bold" if real else "normal")
+ax.axvline(0, color=TINTA, lw=0.9, ls="--", zorder=2)
+ax.text(0, len(modelos) - 0.45, "sem ganho", ha="center", va="bottom", fontsize=7, color=TINTA)
+ax.set_yticks(range(len(modelos)), modelos[::-1])
+ax.tick_params(axis="y", length=0, labelsize=9)
+ax.set_xlim(-3.5, 4)
+ax.set_ylim(-0.6, len(modelos) - 0.3)
+ax.xaxis.set_major_locator(MultipleLocator(1))
+ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: virgula(v, 0)))
+ax.set_xlabel("Ganho de AUC com a rede (pontos)")
+ax.spines["left"].set_visible(False)
 salvar(fig, "slides-ganho-auc")
 
 

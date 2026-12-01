@@ -122,34 +122,57 @@
 \end{frame}
 
 \begin{frame}{2. O ganho é real? Validação cruzada repetida}
-  \begin{itemize}
-    \item Repetimos a validação cruzada 10 vezes, cada uma com 10 partes: \textbf{100 divisões}
-    \item Em cada divisão $j$, ganho pareado
-      $\Delta_j = \text{AUC}^{\text{rede}}_j - \text{AUC}^{\text{básico}}_j$
-    \item As divisões compartilham quase todo o treino, então \alert{não são independentes}. Usamos a correção de
-      Nadeau e Bengio (2003):
-  \end{itemize}
-  \[
-    \widehat{\text{Var}}(\bar\Delta) = \left( \frac{1}{J} + \frac{n_{\text{teste}}}{n_{\text{treino}}} \right) s^2,
-    \qquad
-    \frac{\bar\Delta}{\sqrt{\widehat{\text{Var}}(\bar\Delta)}} \sim t_{J-1},
-    \qquad J = 100
-  \]
-  \begin{itemize}
-    \item Como $n_{\text{teste}}/n_{\text{treino}} \approx 0{,}11 \gg 1/J$, o erro-padrão correto é cerca de
-      3,5 vezes o ingênuo
-  \end{itemize}
+  \textbf{Pergunta:} as variáveis de rede melhoram mesmo a previsão, ou o ganho de $\sim$1 ponto de AUC é sorte?
+  \vspace{0.5em}
+
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{1. Uma divisão}
+        \footnotesize
+        90\% das empresas no treino e 10\% no teste (452).
+        No \alert{mesmo treino}, ajustamos o modelo básico e o com rede; os dois dão nota às \alert{mesmas}
+        empresas do teste.
+        \vspace{0.3em}
+
+        Logit, 1ª divisão:\\
+        básico 80,32; com rede 81,72\\
+        \textbf{ganho = +1,40}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{2. Repetir 100 vezes}
+        \footnotesize
+        Uma divisão só depende da sorte do sorteio. Repetimos 10 vezes uma validação cruzada de 10 partes:
+        \alert{100 divisões}, 100 ganhos.
+        \vspace{0.3em}
+
+        Logit:\\
+        ganho médio \textbf{1,55}, desvio-padrão 1,43\\
+        ganho positivo em 84 das 100
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{3. Testar a média}
+        \footnotesize
+        Teste t \alert{pareado}, como ``antes e depois'' no mesmo paciente. As divisões usam quase as mesmas
+        empresas, então corrigimos o erro-padrão (Nadeau e Bengio, 2003):
+        \[
+          \widehat{\text{Var}}(\bar\Delta) = \Big( \tfrac{1}{100} + \tfrac{n_{\text{teste}}}{n_{\text{treino}}} \Big) s^2
+        \]
+        Logit: IC 95\% \textbf{[0,56; 2,54]}. O zero fica de fora: \alert{o ganho é real}.
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{2. O ganho é real? Resultado}
   \centering
-  \includegraphics[width=0.85\textwidth]{figuras/slides-ganho-auc}
+  \includegraphics[width=0.92\textwidth]{figuras/slides-ganho-auc}
 
   \raggedright\small
-  Cada ponto é uma divisão; a barra vermelha é o IC 95\% corrigido.
+  O círculo é o ganho médio nas 100 divisões; a barra é o IC 95\% corrigido, em azul quando não cruza o zero.
   \begin{itemize}
-    \item \textbf{Logit:} +1,55 [0,56; 2,54] e \textbf{LDA:} +2,01 [1,14; 2,88]: \alert{ganho real}
-    \item \textbf{CART e SVM:} o intervalo contém o zero, \alert{sem ganho}
+    \item O ganho é real na \alert{Logit} e na \alert{LDA}; no CART e na SVM, o intervalo contém o zero
     \item Sem a correção, a SVM pareceria \alert{piorar} com a rede (IC ingênuo de $-1{,}20$ a $-0{,}18$)
   \end{itemize}
 \end{frame}
