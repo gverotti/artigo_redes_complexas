@@ -361,17 +361,33 @@ def desenha_turma(ax, G, pos, cores, titulo):
 
 
 def slides_comunidades():
-    G, pos = grafo_turma()
-    comunidades = nx.community.louvain_communities(G, seed=42)
-    cor = {v: (AZUL if "e0" in comunidades[0] else VERMELHO) if v in comunidades[0]
-           else (VERMELHO if "e0" in comunidades[0] else AZUL) for v in G.nodes()}
-    fig, ax = plt.subplots(figsize=(3.4, 1.6))
-    desenha_turma(ax, G, pos, cor, None)
-    ax.annotate("muitas ligações\ndentro", xy=(0, -0.75), ha="center", va="top", fontsize=8.5, color=TINTA_2)
-    ax.annotate("muitas ligações\ndentro", xy=(2.6, -0.75), ha="center", va="top", fontsize=8.5, color=TINTA_2)
-    ax.annotate("uma só\npara fora", xy=(1.3, 0.22), xytext=(1.3, 0.75), ha="center", va="bottom",
-                fontsize=8.5, color=TINTA_2, arrowprops=dict(arrowstyle="-|>", color=TINTA_2, lw=0.8))
-    ax.set_ylim(-1.45, 1.0)
+    # Uma árvore, como a MST (sem ciclos): dois galhos ligados por uma única ponte fraca.
+    G = nx.Graph()
+    for lado in "ed":
+        G.add_weighted_edges_from([(f"{lado}0", f"{lado}1", 1), (f"{lado}0", f"{lado}2", 1),
+                                   (f"{lado}1", f"{lado}3", 1), (f"{lado}2", f"{lado}4", 1)])
+    G.add_edge("e0", "d0", weight=0.3)
+    esq = {"e0": (0.9, 0.0), "e1": (0.3, 0.45), "e2": (0.3, -0.45), "e3": (-0.3, 0.45), "e4": (-0.3, -0.45)}
+    pos = {**{k: np.array(v) for k, v in esq.items()},
+           **{"d" + k[1]: np.array([2.6 - v[0], v[1]]) for k, v in esq.items()}}
+    comunidades = nx.community.louvain_communities(G, weight="weight", seed=42)
+    grupo_esq = next(c for c in comunidades if "e0" in c)
+
+    fig, ax = plt.subplots(figsize=(3.4, 1.7))
+    for u, v, d in G.edges(data=True):
+        forte = d["weight"] == 1
+        ax.plot(*zip(pos[u], pos[v]), color=CINZA, lw=1.6 if forte else 0.8, ls="-" if forte else (0, (3, 2)),
+                zorder=1)
+    for v, p in pos.items():
+        ax.plot(*p, "o", ms=10, color=AZUL if v in grupo_esq else VERMELHO, mec="white", mew=1.5, zorder=3)
+    ax.text(0.3, -0.75, "galho: muitas\nligações dentro", ha="center", va="top", fontsize=8, color=TINTA_2)
+    ax.text(2.3, -0.75, "galho: muitas\nligações dentro", ha="center", va="top", fontsize=8, color=TINTA_2)
+    ax.annotate("uma ponte\nfraca para fora", xy=(1.3, 0.0), xytext=(1.3, 0.6), ha="center", va="bottom",
+                fontsize=8, color=TINTA_2, arrowprops=dict(arrowstyle="-|>", color=TINTA_2, lw=0.8))
+    ax.set_xlim(-0.55, 3.15)
+    ax.set_ylim(-1.35, 1.1)
+    ax.set_aspect("equal")
+    ax.axis("off")
     fig.tight_layout()
     salvar(fig, "slides-comunidades")
     return comunidades
