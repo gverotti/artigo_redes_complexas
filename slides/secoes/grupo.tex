@@ -11,10 +11,10 @@
     \toprule
     Onde & Como está no artigo & O certo \\
     \midrule
-    Eq.~(1)\textsuperscript{*} & O vetor é definido com o índice $i$, mas a equação usa $x_{nt}$ & O mesmo índice $n$ nas duas \\
-    Eq.~(2)\textsuperscript{*} & $p_n = \big(1 + \exp(\alpha + \sum_t \beta_t x_{nt})\big)^{-1}$, sem o sinal negativo
+    Eq.~(1) & O vetor é definido com o índice $i$, mas a equação usa $x_{nt}$ & O mesmo índice $n$ nas duas \\
+    Eq.~(2) & $p_n = \big(1 + \exp(\alpha + \sum_t \beta_t x_{nt})\big)^{-1}$, sem o sinal negativo
       & $\exp\{-(\alpha + \sum_t \beta_t x_{nt})\}$ \\
-    Eq.~(3)\textsuperscript{*} & $\lvert \mathbf{w}'\mathbf{x}_{i+b} \rvert / \lVert \mathbf{w} \rVert$, com o $b$ no índice;
+    Eq.~(3) & $\lvert \mathbf{w}'\mathbf{x}_{i+b} \rvert / \lVert \mathbf{w} \rVert$, com o $b$ no índice;
       hiperplano $\mathbf{w}\mathbf{x} - b = 0$ & $\lvert \mathbf{w}'\mathbf{x} + b \rvert / \lVert \mathbf{w} \rVert$,
       com o mesmo sinal de $b$ \\
     Eq.~(7) & Distância sem a raiz, dividindo pelo desvio-padrão & Com a raiz, dividindo pela variância \\
@@ -22,8 +22,6 @@
     Eq.~(10) & $s_i s_i$ e $\delta(c_i, c_i)$: a modularidade fica igual para qualquer divisão & $s_i s_j$ e $\delta(c_i, c_j)$ \\
     \bottomrule
   \end{tabular}
-  \vfill
-  {\scriptsize\textcolor{gray}{\textsuperscript{*}Também marcados com asterisco nos slides das seções 1 e 2.}}
 \end{frame}
 
 \begin{frame}{Erros no texto do artigo (2/2): tabelas e definições}
@@ -33,21 +31,19 @@
     \toprule
     Onde & Como está no artigo & O certo \\
     \midrule
-    Seção~2\textsuperscript{*} & Chama a tabela descritiva de ``Table 2'' & É a Tabela~1 \\
-    Tabela~1\textsuperscript{*} & Máximo menor que a média em DIO, DPO, DSO, \textit{turnover} e ratio011 & Valores impossíveis \\
-    Tabela~1 e Apêndice~A\textsuperscript{*} & As listas de variáveis não batem, e o \textit{turnover} não tem fórmula
-      & O artigo não diz quais variáveis entram nos modelos \\
-    Apêndice~A\textsuperscript{*} & DIO, DPO e DSO definidos como razões & Os valores (ordem de 100) parecem dias \\
-    Seção~2.2\textsuperscript{*} & A ROC plota ``FPR contra TPR'' & TPR no eixo vertical e FPR no horizontal, como na Figura~2 \\
-    Seção~2.2\textsuperscript{*} & KS é o máximo da soma de sensibilidade e especificidade & Sensibilidade $+$ especificidade $- 1$ \\
+    Seção~2 & Chama a tabela descritiva de ``Table 2'' & É a Tabela~1 \\
+    Tabela~1 & Alguns máximos menores que a média (DIO, DPO, DSO, \textit{turnover}) e outros arredondados & Separador de milhar trocado (5.569 é 5569); na base, os valores estão certos \\
+    Tabela~1 e Apêndice~A & As listas de variáveis não batem, e o \textit{turnover} não tem fórmula
+      & O artigo não diz quais entram nos modelos (no código: só as 19 da Tabela~1) \\
+    Apêndice~A & DIO, DPO e DSO definidos como razões & Os valores (ordem de 100) parecem dias \\
+    Seção~2.2 & A ROC plota ``FPR contra TPR'' & TPR no eixo vertical e FPR no horizontal, como na Figura~2 \\
+    Seção~2.2 & KS é o máximo da soma de sensibilidade e especificidade & Sensibilidade $+$ especificidade $- 1$ \\
     Tabela~2 & Colunas de KS e Gini trocadas no CART e na SVM & Conferir com Gini $= 2 \cdot \text{AUC} - 1$ \\
     \bottomrule
   \end{tabular}
   \vspace{0.6em}
 
   O código dos autores faz as contas certas: \alert{os erros estão só no texto}.
-  \vfill
-  {\scriptsize\textcolor{gray}{\textsuperscript{*}Também marcados com asterisco nos slides das seções 1 e 2.}}
 \end{frame}
 
 \begin{frame}{Problemas no código e no desenho do estudo}
