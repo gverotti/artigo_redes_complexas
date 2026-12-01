@@ -7,12 +7,13 @@ from itertools import combinations
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch
 import networkx as nx
 import numpy as np
 from matplotlib.ticker import FuncFormatter
 from networkx.algorithms.community import modularity
 from scipy.cluster.hierarchy import dendrogram, linkage
-from scipy.spatial.distance import squareform
+from scipy.spatial.distance import pdist, squareform
 
 SAIDA = Path("results/figuras")
 SAIDA.mkdir(parents=True, exist_ok=True)
@@ -412,6 +413,255 @@ def slides_louvain():
     salvar(fig, "slides-louvain")
 
 
+# Kruskal com 7 empresas no plano: o comprimento de cada segmento é a distância entre as duas empresas.
+PONTOS7 = {"A": (0.0, 0.0), "B": (1.0, 0.8), "C": (1.5, -0.45), "D": (4.4, 0.35),
+           "E": (5.3, -0.5), "F": (5.6, 0.9), "G": (2.9, 2.0)}
+DESLOC7 = {"A": (-10, 0), "B": (-10, 4), "C": (0, -11), "D": (-11, 2), "E": (0, -11), "F": (10, 3), "G": (0, 10)}
+
+
+def slides_kruskal7():
+    nomes = list(PONTOS7)
+    P = np.array([PONTOS7[e] for e in nomes])
+    pares = sorted((float(np.linalg.norm(P[i] - P[j])), i, j) for i, j in combinations(range(len(nomes)), 2))
+
+    # Kruskal: percorre as arestas em ordem e só aceita as que ligam dois grupos diferentes.
+    grupo = list(range(len(nomes)))
+
+    def raiz(i):
+        while grupo[i] != i:
+            i = grupo[i]
+        return i
+
+    aceitas, recusadas = [], []
+    for d, i, j in pares:
+        if len(aceitas) == len(nomes) - 1:
+            break
+        ri, rj = raiz(i), raiz(j)
+        if ri != rj:
+            grupo[ri] = rj
+            aceitas.append((d, i, j))
+        else:
+            recusadas.append((d, i, j))
+
+    fig, ax = plt.subplots(figsize=(5.6, 2.7))
+    for d, i, j in recusadas:
+        ax.plot(*zip(P[i], P[j]), color=VERMELHO, lw=1.1, ls=(0, (4, 3)), zorder=1)
+    for ordem, (d, i, j) in enumerate(aceitas, start=1):
+        ax.plot(*zip(P[i], P[j]), color=TINTA, lw=2.2, zorder=2)
+        meio = (P[i] + P[j]) / 2
+        ax.text(*meio, f"{ordem}º: {num(d)}", fontsize=7.5, ha="center", va="center", color=TINTA_2, zorder=4,
+                bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none"))
+    for k, e in enumerate(nomes):
+        ponto(ax, *P[k], e, dx=DESLOC7[e][0], dy=DESLOC7[e][1])
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_xlim(-0.5, 6.1)
+    ax.set_ylim(-0.85, 2.35)
+    salvar(fig, "slides-kruskal7")
+    return aceitas, recusadas
+
+
+# O mesmo exemplo de 7 empresas, passo a passo (slide do Kruskal) e como dendrograma (slide do single linkage).
+def kruskal7():
+    nomes = list(PONTOS7)
+    P = np.array([PONTOS7[e] for e in nomes])
+    pares = sorted((float(np.linalg.norm(P[i] - P[j])), i, j) for i, j in combinations(range(len(nomes)), 2))
+    grupo = list(range(len(nomes)))
+
+    def raiz(i):
+        while grupo[i] != i:
+            i = grupo[i]
+        return i
+
+    passos = []                       # (distância, i, j, entrou?) na ordem em que o Kruskal examina
+    for d, i, j in pares:
+        if sum(ok for *_, ok in passos) == len(nomes) - 1:
+            break
+        ri, rj = raiz(i), raiz(j)
+        if ri != rj:
+            grupo[ri] = rj
+        passos.append((d, i, j, ri != rj))
+    return nomes, P, passos
+
+
+def slides_kruskal_passos7():
+    nomes, P, passos = kruskal7()
+    aceitas_ate = [2, 4, 6]           # cada quadro mostra até a 2ª, a 4ª e a 6ª ligação aceita
+    titulos = ["(a) Passos 1 e 2", "(b) Passos 3 e 4", "(c) Passos 5 e 6: a árvore"]
+    fig, axs = plt.subplots(1, 3, figsize=(5.9, 1.9))
+    for ax, limite, titulo in zip(axs, aceitas_ate, titulos):
+        ordem = 0
+        for d, i, j, ok in passos:
+            if ok:
+                ordem += 1
+                if ordem > limite:
+                    break
+                ax.plot(*zip(P[i], P[j]), color=TINTA, lw=1.8, zorder=2)
+                meio = (P[i] + P[j]) / 2
+                ax.text(*meio, f"{ordem}º", fontsize=6.5, ha="center", va="center", color=TINTA_2, zorder=4,
+                        bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none"))
+            elif ordem < limite:
+                # Recusada: só aparece se o Kruskal já a examinou antes de chegar ao limite do quadro.
+                ax.plot(*zip(P[i], P[j]), color=VERMELHO, lw=1.0, ls=(0, (3, 2)), zorder=1)
+        for k, e in enumerate(nomes):
+            ax.plot(*P[k], "o", ms=4.5, color=TINTA, mec="white", mew=1, zorder=3)
+            dx, dy = DESLOC7[e]
+            ax.annotate(e, P[k], xytext=(dx * 0.7, dy * 0.7), textcoords="offset points", ha="center",
+                        va="center", fontsize=7.5, fontweight="bold", color=TINTA)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_xlim(-0.5, 6.1)
+        ax.set_ylim(-0.85, 2.35)
+        ax.set_title(titulo, color=TINTA, fontsize=8)
+    fig.tight_layout(w_pad=0.3)
+    salvar(fig, "slides-kruskal-passos7")
+
+
+def slides_dendrograma7():
+    nomes, P, _ = kruskal7()
+    ligacoes = linkage(pdist(P), method="single")
+    fig, ax = plt.subplots(figsize=(2.9, 2.3))
+    den = dendrogram(ligacoes, labels=nomes, ax=ax, color_threshold=0, above_threshold_color=TINTA)
+    alturas = ligacoes[:, 2]
+    # Cada junção recebe o valor escrito em cima dela (as alturas são próximas demais para o eixo).
+    ordem = {round(h, 6): k for k, h in enumerate(sorted(alturas), start=1)}
+    for xs, ys in zip(den["icoord"], den["dcoord"]):
+        ax.text((xs[1] + xs[2]) / 2, ys[1] + 0.04, f"{ordem[round(ys[1], 6)]}º", ha="center", va="bottom",
+                fontsize=7.5, color=TINTA_2)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_ylim(0, alturas.max() + 0.35)
+    ax.set_ylabel("distância da junção")
+    ax.tick_params(axis="x", labelsize=9)
+    fig.tight_layout()
+    salvar(fig, "slides-dendrograma7")
+    return alturas
+
+
+# O modelo de acaso da modularidade: cortar as arestas em pontas e religar por sorteio, mantendo a força.
+def slides_pontas():
+    # Empresas em linha, para nenhum desenho ter cruzamentos que pareçam ciclos.
+    pos = {"D": np.array([0.0, 0.0]), "A": np.array([1.0, 0.0]), "B": np.array([2.0, 0.0]),
+           "C": np.array([3.0, 0.0])}
+    # Uma árvore, como a MST: sem ciclos.
+    observada = [("D", "A"), ("A", "B"), ("B", "C")]
+    # Uma religação sorteada possível, com as mesmas forças (escolhida também sem ciclos).
+    sorteada = [("A", "B"), ("A", "C"), ("B", "D")]
+    forca = {v: sum(v in e for e in observada) for v in pos}
+    titulos = ["(a) Rede observada", "(b) Cortamos em pontas", "(c) Religamos ao acaso"]
+    fig, axs = plt.subplots(1, 3, figsize=(5.9, 1.45))
+
+    def vertices(ax, com_forca=True):
+        for v, p in pos.items():
+            ax.plot(*p, "o", ms=12, color=AZUL, mec="white", mew=1.5, zorder=3)
+            ax.text(*p, v, ha="center", va="center", color="white", fontsize=7.5, fontweight="bold", zorder=4)
+            if com_forca:
+                ax.text(p[0], p[1] - 0.42, f"$s_{v}={forca[v]}$", ha="center", va="center", fontsize=7,
+                        color=TINTA_2)
+
+    def aresta(ax, u, v, curva=0.0):
+        ax.add_patch(FancyArrowPatch(pos[u], pos[v], arrowstyle="-", color=TINTA, lw=1.5, zorder=1,
+                                     connectionstyle=f"arc3,rad={curva}"))
+
+    # (a) a rede observada
+    for u, v in observada:
+        aresta(axs[0], u, v)
+    vertices(axs[0])
+
+    # (b) cada aresta vira duas pontas, uma em cada vértice
+    for u, v in observada:
+        for a, b in [(u, v), (v, u)]:
+            direcao = (pos[b] - pos[a]) / np.linalg.norm(pos[b] - pos[a])
+            axs[1].plot(*zip(pos[a], pos[a] + 0.3 * direcao), color=VERMELHO, lw=2, zorder=1)
+    vertices(axs[1])
+    axs[1].text(1.5, 0.55, f"{2 * len(observada)} pontas no total ($2m$)", ha="center", fontsize=7,
+                color=TINTA_2)
+
+    # (c) uma religação sorteada: as forças continuam as mesmas; as ligações longas viram arcos
+    aresta(axs[2], "A", "B")
+    aresta(axs[2], "A", "C", curva=-0.45)
+    aresta(axs[2], "B", "D", curva=-0.45)
+    vertices(axs[2], com_forca=False)
+    axs[2].text(1.5, -0.68, "mesmas forças de (a)", ha="center", fontsize=7, color=TINTA_2)
+
+    for ax, titulo in zip(axs, titulos):
+        ax.set_xlim(-0.4, 3.4)
+        ax.set_ylim(-0.75, 0.95)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(titulo, color=TINTA, fontsize=8.5)
+    fig.tight_layout(w_pad=0.5)
+    salvar(fig, "slides-pontas")
+
+
+# Louvain numa árvore: dois galhos ligados por uma ponte fraca (peso = similaridade, como na nossa versão).
+def slides_louvain_arvore():
+    G = nx.Graph()
+    for lado in "ed":
+        G.add_weighted_edges_from([(f"{lado}0", f"{lado}1", 1), (f"{lado}0", f"{lado}2", 1),
+                                   (f"{lado}1", f"{lado}3", 1), (f"{lado}2", f"{lado}4", 1)])
+    G.add_edge("e0", "d0", weight=0.3)   # a ponte: ligação longa, ou seja, pouca similaridade
+    esq = {"e0": (0.9, 0.0), "e1": (0.3, 0.45), "e2": (0.3, -0.45), "e3": (-0.3, 0.45), "e4": (-0.3, -0.45)}
+    pos = {**{k: np.array(v) for k, v in esq.items()},
+           **{"d" + k[1]: np.array([2.6 - v[0], v[1]]) for k, v in esq.items()}}
+    comunidades = nx.community.louvain_communities(G, weight="weight", seed=42)
+    grupo_esq = next(c for c in comunidades if "e0" in c)
+    titulos = ["1. Cada um sozinho", "2. Mover: cada um vai para\no grupo vizinho que mais sobe Q",
+               "3. Juntar: cada grupo vira\num vértice (pesos somados)"]
+    fig, axs = plt.subplots(1, 3, figsize=(5.9, 1.9))
+
+    def arestas(ax):
+        for u, v, d in G.edges(data=True):
+            ax.plot(*zip(pos[u], pos[v]), color=CINZA, lw=1.4 if d["weight"] == 1 else 0.6,
+                    ls="-" if d["weight"] == 1 else (0, (3, 2)), zorder=1)
+
+    arestas(axs[0])
+    for p in pos.values():
+        axs[0].plot(*p, "o", ms=8, color="white", mec=TINTA, mew=1.2, zorder=3)
+    axs[0].text(1.3, -0.86, "peso 1 nos galhos; 0,3 na ponte", ha="center", fontsize=6.5, color=TINTA_2)
+    arestas(axs[1])
+    for v, p in pos.items():
+        axs[1].plot(*p, "o", ms=8, color=AZUL if v in grupo_esq else VERMELHO, mec="white", mew=1, zorder=3)
+    axs[2].plot([0.3, 2.3], [0, 0], color=CINZA, lw=0.6, ls=(0, (3, 2)), zorder=1)
+    axs[2].text(1.3, 0.12, "0,3", ha="center", va="bottom", fontsize=7, color=TINTA_2)
+    for x, c in [(0.3, AZUL), (2.3, VERMELHO)]:
+        axs[2].plot(x, 0, "o", ms=22, color=c, mec="white", mew=2, zorder=3)
+        # As 4 ligações internas (peso 1 cada) ficam guardadas dentro do vértice novo.
+        axs[2].text(x, 0, "4", ha="center", va="center", color="white", fontsize=8, fontweight="bold", zorder=4)
+    axs[2].text(1.3, -0.86, "dentro: 4 ligações de peso 1", ha="center", fontsize=6.5, color=TINTA_2)
+    for ax, titulo in zip(axs, titulos):
+        ax.set_xlim(-0.55, 3.15)
+        ax.set_ylim(-0.98, 0.75)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(titulo, color=TINTA, fontsize=8)
+    fig.tight_layout(w_pad=0.6)
+    salvar(fig, "slides-louvain-arvore")
+    return comunidades
+
+
+# Pontes entre grupos: uma MST com dezenas de pontos em quatro grupos bem separados.
+def slides_pontes():
+    rng = np.random.default_rng(42)
+    centros = np.array([[0, 0], [4.2, 0.6], [1.6, 3.0], [5.6, 3.4]])
+    P = np.vstack([c + rng.normal(scale=0.55, size=(18, 2)) for c in centros])
+    rotulo = np.repeat(np.arange(len(centros)), 18)
+    from scipy.sparse.csgraph import minimum_spanning_tree
+    from scipy.spatial.distance import pdist, squareform
+    T = minimum_spanning_tree(squareform(pdist(P))).tocoo()
+
+    fig, ax = plt.subplots(figsize=(5.4, 2.6))
+    for i, j in zip(T.row, T.col):
+        ponte = rotulo[i] != rotulo[j]
+        ax.plot(*zip(P[i], P[j]), color=VERMELHO if ponte else CINZA, lw=2.4 if ponte else 0.9,
+                zorder=2 if ponte else 1)
+    ax.scatter(P[:, 0], P[:, 1], s=7, color=AZUL, zorder=3, lw=0)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    salvar(fig, "slides-pontes")
+    return int(sum(rotulo[i] != rotulo[j] for i, j in zip(T.row, T.col)))
+
+
 if __name__ == "__main__":
     for d, a, b, ok in kruskal():
         print(f"{a}{b}: {d:.3f} {'entra' if ok else 'fora'}")
@@ -431,3 +681,10 @@ if __name__ == "__main__":
     slides_modularidade()
     print("Louvain no grafo didático:", [sorted(c) for c in slides_comunidades()])
     slides_louvain()
+    aceitas, recusadas = slides_kruskal7()
+    print("Kruskal com 7 empresas:", len(aceitas), "aceitas,", len(recusadas), "recusadas")
+    print("Pontes na MST de exemplo:", slides_pontes())
+    slides_kruskal_passos7()
+    slides_pontas()
+    print("Louvain na árvore de exemplo:", [sorted(c) for c in slides_louvain_arvore()])
+    print("Alturas do dendrograma (7 empresas):", np.round(slides_dendrograma7(), 2))

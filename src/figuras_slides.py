@@ -173,4 +173,47 @@ ax2.set_title("(b) Previsão (IC 95%)", loc="left", fontsize=9)
 fig.tight_layout(w_pad=1.5)
 salvar(fig, "slides-sbm")
 
+# Louvain: busca local que para num máximo local.
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(5.8, 2.2), gridspec_kw={"width_ratios": [1.15, 1]})
+
+# (a) Ilustração: Q como função da divisão (eixo horizontal só ordena as divisões; é esquemático).
+x = np.linspace(0, 10, 400)
+q = 0.55 * np.exp(-((x - 2.6) / 1.1) ** 2) + 0.9 * np.exp(-((x - 7.4) / 1.0) ** 2) + 0.08
+ax1.plot(x, q, color=TINTA, lw=1.5)
+passos = np.array([0.6, 1.2, 1.8, 2.3, 2.6])
+ax1.plot(passos, np.interp(passos, x, q), "o", color=AZUL, ms=4, zorder=3)
+for a, b in zip(passos[:-1], passos[1:]):
+    ax1.annotate("", xy=(b, np.interp(b, x, q)), xytext=(a, np.interp(a, x, q)),
+                 arrowprops=dict(arrowstyle="->", color=AZUL, lw=1))
+ax1.annotate("máximo local:\no Louvain para aqui", xy=(2.6, np.interp(2.6, x, q)), xytext=(2.6, 1.05),
+             ha="center", fontsize=7.5, color=AZUL, arrowprops=dict(arrowstyle="-", color=AZUL, lw=0.6))
+ax1.annotate("máximo global", xy=(7.4, np.interp(7.4, x, q)), xytext=(7.4, 1.13), ha="center", fontsize=7.5,
+             color=VERMELHO, arrowprops=dict(arrowstyle="-", color=VERMELHO, lw=0.6))
+ax1.set_ylim(0, 1.3)
+ax1.set_xticks([])
+ax1.set_yticks([])
+ax1.set_xlabel("divisões possíveis $z$")
+ax1.set_ylabel("$Q(z)$")
+ax1.set_title("(a) A ideia", loc="left", fontsize=9)
+
+# (b) Na MST real: Louvain com 20 sementes diferentes (peso = similaridade 1/D).
+g_sim = g.copy()
+g_sim.es["weight"] = [1 / w for w in T.data]
+resultados = []
+for semente in range(20):
+    random.seed(semente)
+    com = g_sim.community_multilevel(weights="weight")
+    resultados.append((g_sim.modularity(com.membership, weights="weight"), len(com)))
+Qs = np.array([r[0] for r in resultados])
+Ks = np.array([r[1] for r in resultados])
+ax2.plot(range(1, 21), Qs, "o", color=AZUL, ms=4)
+ax2.set_xlabel("semente")
+ax2.set_ylabel("Q encontrado")
+ax2.set_xticks([1, 5, 10, 15, 20])
+ax2.yaxis.set_major_formatter(FuncFormatter(lambda v, _: virgula(v, 4)))
+ax2.set_title(f"(b) MST real: {len(set(np.round(Qs, 6)))} resultados diferentes", loc="left", fontsize=9)
+fig.tight_layout(w_pad=1.8)
+salvar(fig, "slides-louvain-local")
+print(f"Louvain com 20 sementes: Q de {Qs.min():.4f} a {Qs.max():.4f}; de {Ks.min()} a {Ks.max()} comunidades")
+
 print("Figuras salvas em", SAIDA)
